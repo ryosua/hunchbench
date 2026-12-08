@@ -124,7 +124,30 @@ const startApp = async () => {
   return serverOrigin
 }
 
+const isLocked = (error: unknown) => /SQLITE_BUSY|database is locked/i.test(messageOf(error))
+
+const handleLockedDatabase = async () => {
+  const { response } = await dialog.showMessageBox({
+    type: 'warning',
+    buttons: ['Try Again', 'Quit'],
+    defaultId: 0,
+    cancelId: 1,
+    message: 'Another program is using your Hunchbench data',
+    detail:
+      'Claude Desktop, or another copy of Hunchbench, has the database open and busy. Quit and reopen Claude Desktop, then click Try Again.',
+  })
+  if (response === 0) {
+    relaunch()
+    return
+  }
+  app.quit()
+}
+
 const handleStartFailure = async (error: unknown) => {
+  if (isLocked(error)) {
+    await handleLockedDatabase()
+    return
+  }
   const { response } = await dialog.showMessageBox({
     type: 'error',
     buttons: ['Quit', 'Restore from Backup…'],
