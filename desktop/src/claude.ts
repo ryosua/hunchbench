@@ -1,4 +1,4 @@
-import { app, dialog } from 'electron'
+import { app, dialog, type BrowserWindow } from 'electron'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import {
@@ -53,7 +53,7 @@ export const claudeDesktopStatus = (): ClaudeDesktopStatus => {
 export const connectClaudeDesktop = () =>
   writeServerEntry(claudeDesktopConfigPath(), appServerEntry())
 
-export const offerToFixClaudeEntry = async () => {
+export const offerToFixClaudeEntry = async (window: BrowserWindow) => {
   if (!app.isPackaged) {
     return
   }
@@ -61,7 +61,7 @@ export const offerToFixClaudeEntry = async () => {
   if (status.connected || !status.otherCommand) {
     return
   }
-  const { response } = await dialog.showMessageBox({
+  const { response } = await dialog.showMessageBox(window, {
     type: 'question',
     buttons: ['Point it at this app', 'Leave it'],
     defaultId: 0,

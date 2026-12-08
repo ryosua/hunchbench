@@ -159,8 +159,11 @@ const start = async () => {
     await handleStartFailure(error)
     return
   }
-  mainWindow = createWindow(origin)
-  await offerToFixClaudeEntry().catch(() => undefined)
+  const window = createWindow(origin)
+  mainWindow = window
+  window.webContents.once('did-finish-load', () => {
+    offerToFixClaudeEntry(window).catch(() => undefined)
+  })
 }
 
 app.setPath('sessionData', path.join(dataDir(), 'Electron'))
