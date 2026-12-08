@@ -10,7 +10,7 @@ const shots = path.join(OUT, 'thumbnail')
 fs.mkdirSync(shots, { recursive: true })
 
 const browser = await chromium.launch()
-const app = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+const app = await browser.newPage({ viewport: { width: 1600, height: 900 }, colorScheme: 'dark' })
 for (const [name, route, ready] of [
   ['canvas', '', 'Waitlist sign-ups (last 28 days)'],
   ['dashboard', '/dashboard', 'On track to validate'],

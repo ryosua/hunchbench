@@ -12,7 +12,7 @@ Learn more at [hunchbench.com](https://hunchbench.com/).
 
 ## Download
 
-Get the latest installer from [GitHub Releases](https://github.com/ryosua/hunchbench/releases): the `.dmg` for macOS (Apple silicon), the `.exe` for Windows or the `.AppImage` for Linux. There is nothing else to install. Your data stays in one file on your computer (`hunchbench.db` in the app data folder) that you can back up from the File menu or by copying it.
+Download the latest version from [hunchbench.com](https://hunchbench.com/) or straight from the [latest release](https://github.com/ryosua/hunchbench/releases/latest): the `.dmg` for macOS (Apple silicon), the `.exe` for Windows or the `.AppImage` for Linux. There is nothing else to install. Your data stays in one file on your computer (`hunchbench.db` in the app data folder) that you can back up from the File menu or by copying it.
 
 Only the macOS build is tested by hand. The Windows and Linux builds are provided as is.
 

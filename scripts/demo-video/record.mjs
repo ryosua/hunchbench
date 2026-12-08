@@ -1,10 +1,88 @@
 import { chromium } from 'playwright'
 import fs from 'node:fs'
-import { VIDEO_DIR, WEB_URL, readJson, writeJson } from './config.mjs'
+import path from 'node:path'
+import { HERE, OUT, VIDEO_DIR, WEB_URL, readJson, writeJson } from './config.mjs'
 
 const id = process.argv[2] ?? readJson('idea.json').id
 const BASE = `${WEB_URL}/ideas/${id}`
 const dur = readJson('voice/durations.json')
+const LANDING_URL = 'https://hunchbench.com/'
+const VIEWPORT = { width: 1600, height: 900 }
+
+const desktopBridge = ([origin, preview]) => {
+  if (location.origin !== origin) return
+  let connected = false
+  const configPath = '/Users/you/Library/Application Support/Claude/claude_desktop_config.json'
+  window.hunchbench = {
+    claudeDesktop: {
+      status: async () => ({
+        configPath,
+        claudeInstalled: true,
+        connected,
+        otherCommand: null,
+        preview,
+      }),
+      connect: async () => {
+        connected = true
+        return { configPath, backupPath: `${configPath}.bak` }
+      },
+    },
+    database: { backUp: async () => null, restore: async () => false },
+  }
+}
+
+const claudePreview = JSON.stringify(
+  {
+    mcpServers: {
+      hunchbench: {
+        command: '/Applications/Hunchbench.app/Contents/MacOS/Hunchbench',
+        args: ['/Applications/Hunchbench.app/Contents/Resources/server/mcp.js'],
+        env: {
+          ELECTRON_RUN_AS_NODE: '1',
+          HUNCHBENCH_DB: '/Users/you/Library/Application Support/Hunchbench/hunchbench.db',
+        },
+      },
+    },
+  },
+  null,
+  2
+)
+
+const captureLanding = async (browser) => {
+  const dir = path.join(OUT, 'landing')
+  fs.mkdirSync(dir, { recursive: true })
+  const ctx = await browser.newContext({ viewport: VIEWPORT, colorScheme: 'dark' })
+  await ctx.route(/^https:\/\/i\.ytimg\.com\/vi(_webp)?\//, (route) =>
+    route.fulfill({ path: path.join(OUT, 'hunchbench-thumbnail.jpg'), contentType: 'image/jpeg' })
+  )
+  const page = await ctx.newPage()
+  await page.goto(LANDING_URL, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(1500)
+  const boxes = await Promise.all(
+    (await page.getByRole('link', { name: /download/i }).all()).map((link) => link.boundingBox())
+  )
+  const button = boxes
+    .filter((box) => box && box.y >= 0 && box.y + box.height <= VIEWPORT.height)
+    .sort((a, b) => b.width * b.height - a.width * a.height)[0]
+  const shot = path.join(dir, 'landing.png')
+  await page.screenshot({ path: shot })
+  await ctx.close()
+  const font = path.resolve(
+    HERE,
+    '../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2'
+  )
+  const html = path.join(dir, 'landing.html')
+  fs.writeFileSync(
+    html,
+    `<!doctype html><html><head><meta charset="utf-8"><style>
+      @font-face{font-family:'Figtree Variable';src:url('file://${font}') format('woff2');font-weight:100 900}
+      html,body{margin:0;background:#121211;overflow:hidden}
+      img{display:block;width:${VIEWPORT.width}px;height:${VIEWPORT.height}px}
+      #download{position:fixed;left:${button.x}px;top:${button.y}px;width:${button.width}px;height:${button.height}px}
+    </style></head><body><img src="file://${shot}" alt=""><div id="download"></div></body></html>`
+  )
+  return `file://${html}`
+}
 
 const overlay = () => {
   const install = () => {
@@ -26,11 +104,11 @@ const overlay = () => {
       #demo-ring{position:fixed;z-index:2147483644;border:3px solid #6c5ce7;border-radius:12px;pointer-events:none;opacity:0;transition:all .4s;box-shadow:0 0 0 9999px rgba(10,10,30,.0)}
       #demo-ring.show{opacity:1}
       #demo-credit{position:fixed;right:24px;bottom:24px;z-index:2147483645;pointer-events:none;max-width:380px;
-        background:rgba(255,255,255,.97);color:#1b1b2b;border:1px solid rgba(0,0,0,.08);border-left:4px solid #6c5ce7;border-radius:12px;
-        padding:12px 16px;font:500 15px/1.4 Figtree Variable,system-ui;box-shadow:0 12px 32px rgba(20,20,50,.18);
+        background:rgba(30,30,28,.97);color:#eeece6;border:1px solid rgba(255,255,255,.1);border-left:4px solid #a5a0ff;border-radius:12px;
+        padding:12px 16px;font:500 15px/1.4 Figtree Variable,system-ui;box-shadow:0 12px 32px rgba(0,0,0,.45);
         opacity:0;transform:translateY(16px);transition:all .5s cubic-bezier(.2,.8,.2,1)}
       #demo-credit.show{opacity:1;transform:none}
-      #demo-credit small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6c5ce7;margin-bottom:3px}
+      #demo-credit small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a5a0ff;margin-bottom:3px}
       #demo-credit i{font-style:italic;font-weight:600}`
     document.head.appendChild(st)
     const ov = document.createElement('div')
@@ -114,11 +192,14 @@ const overlay = () => {
 
 fs.rmSync(VIDEO_DIR, { recursive: true, force: true })
 const browser = await chromium.launch()
+const landing = await captureLanding(browser)
 const ctx = await browser.newContext({
-  viewport: { width: 1600, height: 900 },
-  recordVideo: { dir: VIDEO_DIR, size: { width: 1600, height: 900 } },
+  viewport: VIEWPORT,
+  colorScheme: 'dark',
+  recordVideo: { dir: VIDEO_DIR, size: VIEWPORT },
 })
 await ctx.addInitScript(overlay)
+await ctx.addInitScript(desktopBridge, [new URL(WEB_URL).origin, claudePreview])
 const page = await ctx.newPage()
 const t0 = Date.now()
 const marks = []
@@ -270,14 +351,27 @@ await scene('dashboard', 3.05, async () => {
 })
 
 await scene('claude', 2.85, async () => {
-  await cap('Use with Claude', 'MCP server for Claude')
+  await cap('Use with Claude', 'Connect Claude Desktop in one click')
   await page.evaluate(() => window.demoScroll(0, 900))
   await click(page.getByRole('button', { name: 'Use with Claude' }))
-  await wait(dur.claude * 1000 - 1200)
+  await wait(2200)
+  await click(page.getByRole('button', { name: 'Connect to Claude Desktop' }))
+  await wait(dur.claude * 1000 - 5000)
+})
+
+await scene('download', 2.85, async () => {
+  await page.goto(landing)
+  await moveTo(800, 450, 1)
+  await cap('hunchbench.com', 'Free for macOS, Windows and Linux')
+  await wait(1600)
+  await moveToEl(page.locator('#download'), 40)
+  await page.evaluate(() => window.demoRing('#download', 8))
+  await wait(dur.download * 1000 - 2400)
 })
 
 await scene('outro', 3.85, async () => {
   await cap(null, null)
+  await page.evaluate(() => window.demoRing(null))
   await page.evaluate(() =>
     window.demoTitle(
       `<h1><svg width="84" height="84" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#6c5ce7"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="18" height="16" rx="2.5"/><path d="M13 8v10M19 8v10M7 18h18M16 18v6"/></g></svg>Hunchbench</h1><p>Stop guessing. Put your hunches on the bench.</p>`
