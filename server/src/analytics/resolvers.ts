@@ -4,7 +4,7 @@ import {
   type AnalyticsEvidence,
   type DashboardWidget,
   type Evidence,
-} from '@prisma/client'
+} from '../generated/prisma/client.js'
 import { GraphQLError } from 'graphql'
 import { prisma } from '../db.js'
 import { providerFor, providers, isProviderKey } from './registry.js'

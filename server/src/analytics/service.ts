@@ -1,4 +1,4 @@
-import type { AnalyticsConnection } from '@prisma/client'
+import type { AnalyticsConnection } from '../generated/prisma/client.js'
 import { ANOMALY_HISTORY_DAYS, flagAnomalies } from './anomalies.js'
 import { createCache } from './cache.js'
 import { addDays, dashboardRange, latestDate, localToday, previousRange } from './dates.js'

@@ -1,5 +1,6 @@
 {
   "name": "hunchbench-desktop",
+  "productName": "Hunchbench",
   "private": true,
   "version": "0.0.0",
   "license": "MIT",

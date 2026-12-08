@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
@@ -9,7 +17,7 @@ const rootDir = path.resolve(desktopDir, '..')
 const serverDir = path.join(rootDir, 'server')
 const outDir = path.join(desktopDir, 'build', 'server')
 
-const externalPackages = ['@google-analytics/data']
+const externalPackages = ['@google-analytics/data', 'libsql']
 
 const requireBuilt = (file, command) => {
   if (!existsSync(file)) {
@@ -37,7 +45,7 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node22',
-  external: [...externalPackages, 'pg-native'],
+  external: externalPackages,
   banner: {
     js: "import { createRequire as __hunchbenchRequire } from 'node:module'; const require = __hunchbenchRequire(import.meta.url);",
   },
@@ -45,6 +53,9 @@ await build({
 })
 
 copyFileSync(path.join(serverDir, 'src', 'schema.graphql'), path.join(outDir, 'schema.graphql'))
+cpSync(path.join(serverDir, 'prisma', 'migrations'), path.join(outDir, 'prisma', 'migrations'), {
+  recursive: true,
+})
 
 writeFileSync(
   path.join(outDir, 'package.json'),

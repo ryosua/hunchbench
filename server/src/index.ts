@@ -7,6 +7,9 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { databasePath } from './config.js'
+import { prisma } from './db.js'
+import { prepareDatabase } from './db/prepare.js'
 import { keyMetricResolvers } from './analytics/keyMetricResolvers.js'
 import { analyticsResolvers } from './analytics/resolvers.js'
 import { fivePmResolvers } from './fivePmResolvers.js'
@@ -36,6 +39,15 @@ const resolvePort = () => {
 }
 
 async function startServer() {
+  const file = databasePath()
+  const migration = await prepareDatabase(file, prisma)
+  if (migration.applied.length) {
+    console.log(`Updated the database at ${file}: ${migration.applied.join(', ')}`)
+  }
+  if (migration.backup) {
+    console.log(`Saved a copy of the database before the update at ${migration.backup}`)
+  }
+
   const port = resolvePort()
   const app = express()
   const httpServer = http.createServer(app)

@@ -18,7 +18,7 @@ describe('McpInstructions', () => {
   it('installs with a single command', () => {
     render(<McpInstructions graphqlUrl="http://localhost:4000/" />)
 
-    expect(screen.getByLabelText('install commands')).toHaveTextContent('yarn mcp:install')
+    expect(screen.getByLabelText('install commands')).toHaveTextContent('yarn mcp:use-dev')
   })
 
   it('points the MCP config at the API url', () => {

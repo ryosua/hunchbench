@@ -24,13 +24,22 @@ visible to a user (tooling, CI, server-only, tests), say so, and say how to tell
 
 <!--
 Step-by-step instructions the reviewer can copy and paste to try the change in their own clone
-(`~/src/hunch-bench`): check out the branch with `review <branch-name>` (a local helper that
-checks out the latest commit on the branch), install packages (`yarn` in the root and `server/`),
-any new `.env` settings, backing up and migrating the database (`yarn db:backup`, `yarn db:migrate`)
-when there is a migration, starting the API and web app, and exactly what to click or ask Claude to
-see the change. Include rebuilding the MCP server (rebuild with `yarn mcp:install` in `server/`) when MCP tools change,
-and end with how to switch back to `main`, including undoing a migration. Write "None" only if there
-is truly nothing to try (e.g. docs-only changes).
+(`~/src/hunch-bench`). Development shares the desktop app's database, so always back it up first.
+Start from this, then add exactly what to click or ask Claude to see the change:
+
+    review <branch-name>
+    yarn && (cd server && yarn)
+    cd server
+    yarn db:backup               # always: copies hunchbench.db to backups/
+    yarn db:migrate              # only if the PR has a migration (quit the desktop app first)
+    yarn dev                     # API
+    # second terminal, repo root:
+    yarn dev                     # web app, open http://localhost:5173
+
+Add any new `.env` settings. When MCP tools change, add `yarn build && yarn mcp:use-dev` in
+`server/` and a Claude Desktop restart. End with how to switch back to `main`: `yarn mcp:use-app`
+if MCP was switched, and `yarn db:restore <backup file>` if the PR had a migration, before reopening
+the desktop app. Write "None" only if there is truly nothing to try (e.g. docs-only changes).
 -->
 
 ## Decisions for you

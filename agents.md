@@ -7,7 +7,7 @@
 - Frontend stack: Vite + React 18 + TypeScript, MUI for UI, Redux Toolkit for state, Apollo Client/GraphQL for data. Tests run under jsdom.
 - Folder basics: components live under `src/components/<Name>/` with matching tests; keep new tests and helpers alongside the code they cover.
 - When in doubt about testing approach or mocks, defer to `docs/Testing.md` examples and match existing patterns in `src/components/**`.
-- MCP server: after changing the tools in `server/src/mcp`, users pick up the rebuilt tools by re-running `yarn mcp:install` (or `yarn build`) in `server/` and restarting Claude.
+- MCP server: after changing the tools in `server/src/mcp`, run `yarn build` in `server/`, then `yarn mcp:use-dev` to point Claude Desktop's `hunchbench` entry at the build and restart Claude (`yarn mcp:use-app` points it back at the installed app).
 - All features should be unit tested in the frontend (the server is simple resolvers so no tests needed there)
 
 ## Pull requests

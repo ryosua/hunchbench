@@ -7,7 +7,17 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   // Global ignores first
-  { ignores: ['dist', 'server/dist', 'desktop/build', 'desktop/dist', 'scripts/demo-video/out'] },
+  {
+    ignores: [
+      'dist',
+      'server/dist',
+      'server/src/generated',
+      'server/scripts/generated',
+      'desktop/build',
+      'desktop/dist',
+      'scripts/demo-video/out',
+    ],
+  },
 
   // Base JS config
   js.configs.recommended,

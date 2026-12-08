@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog } from 'electron'
 import path from 'node:path'
-import { serverEntry } from './paths'
+import { databaseFile, dataDir, serverEntry } from './paths'
 import { startServer, stopServer, type RunningServer } from './serverProcess'
 
 let server: RunningServer | undefined
@@ -23,7 +23,11 @@ const createWindow = (url: string) => {
 
 const start = async () => {
   try {
-    server = await startServer(serverEntry(), { PORT: '0', HOST: '127.0.0.1' })
+    server = await startServer(serverEntry(), {
+      PORT: '0',
+      HOST: '127.0.0.1',
+      HUNCHBENCH_DB: databaseFile(),
+    })
     createWindow(`http://127.0.0.1:${server.port}/`)
   } catch (error) {
     dialog.showErrorBox(
@@ -33,6 +37,8 @@ const start = async () => {
     app.quit()
   }
 }
+
+app.setPath('sessionData', path.join(dataDir(), 'Electron'))
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()

@@ -85,11 +85,11 @@ const McpInstructions = ({ graphqlUrl, ideaName }: McpInstructionsProps) => (
 
     <Step number={1} title="Install it" />
     <Typography variant="body2">From the root of the hunchbench repository, run:</Typography>
-    <CodeBlock label="install commands" code={'cd server\nyarn\nyarn mcp:install'} />
+    <CodeBlock label="install commands" code={'cd server\nyarn\nyarn build\nyarn mcp:use-dev'} />
     <Typography variant="body2">
       This builds the MCP server and adds it to Claude Desktop and Claude Code with the right paths
       filled in. Your other MCP servers and settings are kept, and the previous Claude Desktop
-      config is saved as claude_desktop_config.backup.json. Run it again any time you move the
+      config is saved as claude_desktop_config.json.bak. Run it again any time you move the
       repository or switch Node versions.
     </Typography>
 

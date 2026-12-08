@@ -24,3 +24,4 @@ export default
 - Follow SOLID principles and functional programming best practices.
 - Optimize first for human readability and maintainability.
 - Write clear, concise code. Prefer small, focused functions and components with single responsibilities.
+- Keep the Prisma schema portable between SQLite and Postgres: no raw SQL, no provider-specific types (`@db.*`), no scalar lists, and no `mode: 'insensitive'`. This keeps a hosted version on Postgres or hosted libSQL a small change.

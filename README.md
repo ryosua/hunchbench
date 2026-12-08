@@ -12,7 +12,7 @@ Learn more at [hunchbench.com](https://hunchbench.com/).
 
 ## Running locally
 
-You need Node.js, Yarn 1.x and Docker.
+You need Node.js and Yarn 1.x. There is no database server to install: Hunchbench keeps your data in one SQLite file in your app data folder, created on first start.
 
 1. Install packages in the root and in `server/`:
 
@@ -21,21 +21,19 @@ You need Node.js, Yarn 1.x and Docker.
    cd server && yarn
    ```
 
-2. Set up the database by following [Server Database Setup](server/README.md#server-database-setup-development). It covers `server/.env` and `yarn db:setup`.
-
-3. Start the API from `server/`. It serves GraphQL at http://localhost:4000/.
+2. Start the API from `server/`. The first start creates the database and adds a default idea.
 
    ```bash
    yarn dev
    ```
 
-4. In another terminal, start the web app from the root and open the URL Vite prints:
+3. In another terminal, start the web app from the root and open the URL Vite prints:
 
    ```bash
    yarn dev
    ```
 
-The dashboard's analytics providers need extra settings; see [Analytics](server/README.md#analytics-dashboard-and-evidence). To connect Claude, see [MCP Server](server/README.md#mcp-server).
+Development uses the same database as the desktop app, so run `yarn db:backup` in `server/` before trying a branch. See [Database](server/README.md#database-development) for backups, migrations and moving data from the old Postgres setup. The dashboard's analytics providers need extra settings; see [Analytics](server/README.md#analytics-dashboard-and-evidence). To connect Claude, see [MCP Server](server/README.md#mcp-server).
 
 ## Contributing
 
