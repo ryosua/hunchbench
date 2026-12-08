@@ -9,7 +9,12 @@ import type {
   QueryFilter,
   RunRequest,
 } from '../types.js'
-import { GOOGLE_SCOPES, googleSetupHint, serviceAccountCredentials } from './google.js'
+import {
+  GOOGLE_SCOPES,
+  googleSetupHint,
+  onGoogleCredentialsChange,
+  serviceAccountCredentials,
+} from './google.js'
 
 export type ReportRequest = protos.google.analytics.data.v1beta.IRunReportRequest
 export type ReportResponse = protos.google.analytics.data.v1beta.IRunReportResponse
@@ -146,14 +151,11 @@ export const parseGa4 = (responses: Ga4Responses, request: RunRequest): MetricRe
   }
 }
 
-let client: BetaAnalyticsDataClient | undefined
-
-const reportRunner = () => {
-  client ??= new BetaAnalyticsDataClient({
-    credentials: serviceAccountCredentials() as never,
+const reportRunner = async () => {
+  const analyticsClient = new BetaAnalyticsDataClient({
+    credentials: (await serviceAccountCredentials()) as never,
     scopes: GOOGLE_SCOPES,
   })
-  const analyticsClient = client
   return limitConcurrency(
     retryOnConcurrencyQuota(async (property: string, request: ReportRequest) => {
       const [response] = await analyticsClient.runReport({ ...request, property })
@@ -165,9 +167,13 @@ const reportRunner = () => {
 
 let runner: ReturnType<typeof reportRunner> | undefined
 
-const runReport = (property: string, request: ReportRequest) => {
+onGoogleCredentialsChange(() => {
+  runner = undefined
+})
+
+const runReport = async (property: string, request: ReportRequest) => {
   runner ??= reportRunner()
-  return runner(property, request)
+  return (await runner)(property, request)
 }
 
 const propertyOf = (config: Record<string, string>) => {

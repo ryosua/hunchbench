@@ -4,6 +4,7 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { databasePath } from '../src/config.js'
 import { createPrismaClient } from '../src/db.js'
+import { SECRET_KEY_FILE, writeKeyFile } from '../src/analytics/secrets.js'
 import { backupFileName } from '../src/db/backup.js'
 import { migrateDatabase, migrationsDir, readMigrations } from '../src/db/migrate.js'
 import { Prisma } from '../src/generated/prisma/client.js'
@@ -14,14 +15,16 @@ const { values } = parseArgs({
     from: { type: 'string' },
     to: { type: 'string' },
     replace: { type: 'boolean', default: false },
+    'write-key': { type: 'boolean', default: false },
   },
 })
 
 const from = values.from ?? process.env.POSTGRES_URL
 if (!from) {
   console.error(
-    'Usage: yarn migrate:pg-to-sqlite --from <postgres url> [--to <file>] [--replace]\n' +
-      'The default --to is the app database. --replace moves an existing file aside first.'
+    'Usage: yarn migrate:pg-to-sqlite --from <postgres url> [--to <file>] [--replace] [--write-key]\n' +
+      'The default --to is the app database. --replace moves an existing file aside first.\n' +
+      '--write-key saves CREDENTIALS_ENCRYPTION_KEY as secret.key next to it, so saved Sender.net tokens keep working.'
   )
   process.exit(1)
 }
@@ -36,6 +39,26 @@ const json = (value: Prisma.JsonValue) => value as Prisma.InputJsonValue
 
 const nullableJson = (value: Prisma.JsonValue | null) =>
   value === null ? Prisma.DbNull : (value as Prisma.InputJsonValue)
+
+const copyEncryptionKey = () => {
+  const key = process.env.CREDENTIALS_ENCRYPTION_KEY
+  const keyFile = path.join(path.dirname(to), SECRET_KEY_FILE)
+  if (!key) {
+    return
+  }
+  if (!values['write-key']) {
+    console.log(
+      `CREDENTIALS_ENCRYPTION_KEY is set. Run again with --write-key, or copy it into ${keyFile}, so saved Sender.net tokens keep working.`
+    )
+    return
+  }
+  if (existsSync(keyFile)) {
+    console.log(`${keyFile} already exists, so it was left as it is.`)
+    return
+  }
+  writeKeyFile(keyFile, key)
+  console.log(`Saved CREDENTIALS_ENCRYPTION_KEY to ${keyFile}`)
+}
 
 const main = async () => {
   if (existsSync(to)) {
@@ -206,6 +229,7 @@ const main = async () => {
       throw new Error(`Row counts differ for ${mismatched.map((row) => row.table).join(', ')}`)
     }
     console.log(`Copied everything into ${to}. The Postgres database was not changed.`)
+    copyEncryptionKey()
   } finally {
     await Promise.all([pg.$disconnect(), sqlite.$disconnect()])
   }

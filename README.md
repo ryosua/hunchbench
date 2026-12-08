@@ -21,13 +21,13 @@ You need Node.js and Yarn 1.x. There is no database server to install: Hunchbenc
    cd server && yarn
    ```
 
-2. Start the API from `server/`. The first start creates the database and adds a default idea.
+2. Start the API from `server/`. The first start creates the database and adds a default idea, and GraphQL is served at http://localhost:4000/graphql.
 
    ```bash
    yarn dev
    ```
 
-3. In another terminal, start the web app from the root and open the URL Vite prints:
+3. In another terminal, start the web app from the root and open the URL Vite prints. It proxies `/graphql` to the API.
 
    ```bash
    yarn dev

@@ -5,7 +5,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 import { canvasTools, canvasToolsByName } from './tools.js'
 import { createHttpExecutor } from './executor.js'
 
-const graphqlUrl = process.env.GRAPHQL_URL ?? 'http://localhost:4000/'
+const graphqlUrl = process.env.GRAPHQL_URL ?? 'http://localhost:4000/graphql'
 const executor = createHttpExecutor(graphqlUrl)
 
 const server = new Server({ name: 'hunchbench', version: '1.0.0' }, { capabilities: { tools: {} } })

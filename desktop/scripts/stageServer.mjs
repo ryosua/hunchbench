@@ -31,6 +31,7 @@ const installedVersion = (name) =>
     .version
 
 requireBuilt(path.join(serverDir, 'dist', 'index.js'), 'yarn --cwd server build')
+requireBuilt(path.join(rootDir, 'dist', 'index.html'), 'yarn build')
 
 rmSync(outDir, { recursive: true, force: true })
 mkdirSync(outDir, { recursive: true })
@@ -53,6 +54,7 @@ await build({
 })
 
 copyFileSync(path.join(serverDir, 'src', 'schema.graphql'), path.join(outDir, 'schema.graphql'))
+cpSync(path.join(rootDir, 'dist'), path.join(outDir, 'web'), { recursive: true })
 cpSync(path.join(serverDir, 'prisma', 'migrations'), path.join(outDir, 'prisma', 'migrations'), {
   recursive: true,
 })

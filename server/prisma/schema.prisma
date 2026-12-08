@@ -221,3 +221,10 @@ model AssumptionMetric {
 
   @@index([connectionId])
 }
+
+// App settings that aren't tied to an idea, such as the Google service account key (stored encrypted)
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

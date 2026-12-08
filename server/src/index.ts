@@ -1,27 +1,10 @@
-import { ApolloServer } from '@apollo/server'
-import { expressMiddleware } from '@as-integrations/express5'
-import express from 'express'
-import cors from 'cors'
-import http from 'http'
-import { readFileSync } from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
-
+import http from 'node:http'
+import { serverKey } from './analytics/secrets.js'
+import { createApp, GRAPHQL_PATH } from './app.js'
 import { databasePath } from './config.js'
 import { prisma } from './db.js'
 import { prepareDatabase } from './db/prepare.js'
-import { keyMetricResolvers } from './analytics/keyMetricResolvers.js'
-import { analyticsResolvers } from './analytics/resolvers.js'
-import { fivePmResolvers } from './fivePmResolvers.js'
 import { parentPort } from './parentPort.js'
-import { resolvers } from './resolvers.js'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-
-const typeDefs = readFileSync(path.resolve(__dirname, './schema.graphql'), {
-  encoding: 'utf-8',
-})
 
 const resolvePort = () => {
   if (!process.env.PORT) {
@@ -38,7 +21,7 @@ const resolvePort = () => {
   return envPort
 }
 
-async function startServer() {
+const startServer = async () => {
   const file = databasePath()
   const migration = await prepareDatabase(file, prisma)
   if (migration.applied.length) {
@@ -48,29 +31,22 @@ async function startServer() {
     console.log(`Saved a copy of the database before the update at ${migration.backup}`)
   }
 
-  const port = resolvePort()
-  const app = express()
-  const httpServer = http.createServer(app)
+  serverKey()
 
-  const server = new ApolloServer({
-    typeDefs,
-    resolvers: [resolvers, analyticsResolvers, keyMetricResolvers, fivePmResolvers],
+  const { app } = await createApp({
+    staticDir: process.env.HUNCHBENCH_STATIC_DIR,
+    apiToken: process.env.HUNCHBENCH_API_TOKEN,
   })
-  await server.start()
-
-  app.use(cors())
-  app.use(express.json({ limit: '2mb' }))
-  app.use('/', expressMiddleware(server))
-
+  const httpServer = http.createServer(app)
   const host = process.env.HOST ?? 'localhost'
   await new Promise<void>((resolve, reject) => {
-    httpServer.listen(port, host, resolve).on('error', reject)
+    httpServer.listen(resolvePort(), host, resolve).on('error', reject)
   })
 
   const address = httpServer.address()
-  const listeningPort = typeof address === 'object' && address ? address.port : port
-  parentPort?.postMessage({ type: 'ready', port: listeningPort })
-  console.log(`🚀 Server ready at: http://${host}:${listeningPort}/`)
+  const port = typeof address === 'object' && address ? address.port : resolvePort()
+  parentPort?.postMessage({ type: 'ready', port })
+  console.log(`🚀 Server ready at: http://${host}:${port}${GRAPHQL_PATH}`)
 }
 
 startServer().catch((error) => {

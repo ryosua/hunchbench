@@ -1,11 +1,23 @@
-import { app, BrowserWindow, dialog } from 'electron'
+import { app, BrowserWindow, dialog, session, shell } from 'electron'
+import { randomBytes } from 'node:crypto'
 import path from 'node:path'
-import { databaseFile, dataDir, serverEntry } from './paths'
+import { databaseFile, dataDir, serverEntry, webDir } from './paths'
 import { startServer, stopServer, type RunningServer } from './serverProcess'
+
+const TOKEN_HEADER = 'x-hunchbench-token'
 
 let server: RunningServer | undefined
 
-const createWindow = (url: string) => {
+const sendTokenWithApiRequests = (origin: string, token: string) =>
+  session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) =>
+    callback({
+      requestHeaders: details.url.startsWith(`${origin}/graphql`)
+        ? { ...details.requestHeaders, [TOKEN_HEADER]: token }
+        : details.requestHeaders,
+    })
+  )
+
+const createWindow = (origin: string) => {
   const window = new BrowserWindow({
     width: 1400,
     height: 900,
@@ -17,18 +29,33 @@ const createWindow = (url: string) => {
       sandbox: true,
     },
   })
-  window.loadURL(url)
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  window.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith(origin)) {
+      event.preventDefault()
+      shell.openExternal(url)
+    }
+  })
+  window.loadURL(`${origin}/`)
   return window
 }
 
 const start = async () => {
   try {
+    const apiToken = randomBytes(32).toString('hex')
     server = await startServer(serverEntry(), {
       PORT: '0',
       HOST: '127.0.0.1',
       HUNCHBENCH_DB: databaseFile(),
+      HUNCHBENCH_STATIC_DIR: webDir(),
+      HUNCHBENCH_API_TOKEN: apiToken,
     })
-    createWindow(`http://127.0.0.1:${server.port}/`)
+    const origin = `http://127.0.0.1:${server.port}`
+    sendTokenWithApiRequests(origin, apiToken)
+    createWindow(origin)
   } catch (error) {
     dialog.showErrorBox(
       'Hunchbench could not start',

@@ -10,7 +10,8 @@ use the same file, `hunchbench.db` in the app data folder:
 | Linux   | `$XDG_CONFIG_HOME/Hunchbench/` (usually `~/.config/Hunchbench/`) |
 
 There is nothing to install or start. The first `yarn dev` creates the file, applies the migrations
-and adds a default idea. A `.env` is optional; copy `.env.example` if you need one. Set
+and adds a default idea. The API serves GraphQL at http://localhost:4000/graphql, and the web app's
+dev server proxies `/graphql` to it (set `HUNCHBENCH_API_ORIGIN` to proxy somewhere else). A `.env` is optional; copy `.env.example` if you need one. Set
 `DATABASE_URL` (a `file:` URL) or `HUNCHBENCH_DB` (a path) to use a different file.
 
 Don't keep the database in a synced folder such as Dropbox or iCloud Drive. The app and Claude can
@@ -62,7 +63,8 @@ yarn migrate:pg-to-sqlite --from "postgresql://postgres:<password>@localhost:543
 It creates the SQLite file (the app database by default, or `--to <file>`), copies every table in
 dependency order keeping IDs and timestamps, and prints row counts for both sides. It refuses to
 overwrite an existing file unless you pass `--replace`, which moves the old file into `backups/`
-first. The Postgres database is only read. Take a `pg_dump` first anyway, and keep it until you have
+first. Pass `--write-key` to save `CREDENTIALS_ENCRYPTION_KEY` from your `.env` as `secret.key`
+next to the new database, so saved Sender.net tokens keep working. The Postgres database is only read. Take a `pg_dump` first anyway, and keep it until you have
 used the app for a while.
 
 # MCP Server
@@ -118,13 +120,19 @@ from data sources connected to the idea. The providers are Google Analytics 4, G
 Console and Sender.net (`src/analytics/providers`). Numbers are fetched on demand and cached in
 memory for 5 minutes.
 
-| Variable                      | Needed for                         | What it is                                                                                    |
-| ----------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------- |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | GA4 and Search Console in a deploy | The service account key JSON. Locally, Application Default Credentials work instead (below).  |
-| `CREDENTIALS_ENCRYPTION_KEY`  | Sender.net                         | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts data source API tokens at rest. |
+Google Analytics and Search Console read data through a Google service account. Paste its JSON
+key in **Settings** (the gear in the top bar). It is saved encrypted in the `Setting` table.
 
-Without `GOOGLE_SERVICE_ACCOUNT_JSON`, the Google providers use Application Default Credentials, for
-example after:
+Saved secrets (the Google key and Sender.net API tokens) are encrypted with a key in `secret.key` in
+the app data folder, created on first start with owner-only permissions. The MCP server reads the
+same file. Two environment variables still override these, for development or a hosted version:
+
+| Variable                      | What it does                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | The service account key JSON, used when no key is saved in Settings.                        |
+| `CREDENTIALS_ENCRYPTION_KEY`  | 32 random bytes, base64 (`openssl rand -base64 32`). Used instead of `secret.key` when set. |
+
+With neither, the Google providers use Application Default Credentials, for example after:
 
 ```bash
 gcloud auth application-default login \
@@ -133,5 +141,5 @@ gcloud auth application-default login \
 ```
 
 Give the service account Viewer access in GA4 and Restricted access in Search Console. The Add data
-source dialog shows its email. Changing `CREDENTIALS_ENCRYPTION_KEY` means entering Sender.net
-tokens again.
+source dialog and Settings show its email. Changing the encryption key (deleting `secret.key` or
+changing `CREDENTIALS_ENCRYPTION_KEY`) means entering Sender.net tokens and the Google key again.

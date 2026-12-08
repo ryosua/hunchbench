@@ -4,7 +4,10 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import McpInstructions from './McpInstructions'
 import { tint } from 'theme/tokens'
 
-const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000/'
+const apiUrl = new URL(
+  import.meta.env.VITE_API_URL || '/graphql',
+  window.location.origin
+).toString()
 
 type ClaudeMcpDrawerProps = {
   open: boolean

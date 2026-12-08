@@ -11,6 +11,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import {
   Box,
   Typography,
@@ -33,6 +34,7 @@ import ClaudeMcpDrawer from './ClaudeMcp/ClaudeMcpDrawer'
 import ColorModeToggle from './ColorModeToggle'
 import NavBar from './NavBar'
 import {
+  SETTINGS_PATH,
   dashboardPath,
   ideaPath,
   landingPath,
@@ -307,6 +309,15 @@ const IdeaPage = () => {
           >
             Use with Claude
           </Button>
+          <IconButton
+            component={Link}
+            to={SETTINGS_PATH}
+            aria-label="Settings"
+            title="Settings"
+            size="small"
+          >
+            <SettingsOutlinedIcon fontSize="small" />
+          </IconButton>
           <ColorModeToggle />
         </Box>
       </NavBar>

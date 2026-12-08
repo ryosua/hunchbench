@@ -17,3 +17,5 @@ export const dataDir = () => app.getPath('userData')
 export const databaseFile = () => process.env.HUNCHBENCH_DB ?? path.join(dataDir(), DATABASE_FILE)
 
 export const backupsDir = () => path.join(path.dirname(databaseFile()), 'backups')
+
+export const webDir = () => path.join(serverDir(), 'web')
