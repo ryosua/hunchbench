@@ -1,0 +1,902 @@
+# import { GraphQLScalarType, Kind } from 'graphql';
+
+# scalar DateTime
+
+type Query {
+  """
+  Fetches all ideas
+  """
+  ideas: [Idea!]!
+
+  """
+  Fetches a single idea by its ID
+  """
+  idea(id: ID!): Idea
+
+  """
+  Fetches a single canvas by its ID
+  """
+  canvas(id: ID!): Canvas
+
+  """
+  Fetches all canvas sections for a specific canvas
+  """
+  canvasSections(canvasId: ID!): [CanvasSection!]!
+
+  """
+  Fetches assumptions for a specific canvas section
+  """
+  assumptions(canvasSectionId: ID!): [Assumption!]! # Keep this required
+  """
+  Fetches test cards, optionally filtered by assumption
+  """
+  testCards(assumptionId: ID, canvasId: ID!): [TestCard!]!
+  """
+  Fetches a single canvas section by its ID
+  """
+  canvasSection(id: ID!): CanvasSection # Keep this required
+  """
+  Fetches a single assumption by its ID
+  """
+  assumption(id: ID): Assumption # Make id optional
+  """
+  Fetches a single test card by its ID
+  """
+  testCard(id: ID!): TestCard # Keep this required
+  """
+  Lists the analytics providers the server supports, with their settings, metrics and presets
+  """
+  analyticsProviders: [AnalyticsProviderInfo!]!
+  """
+  Lists the analytics data sources connected to an idea
+  """
+  analyticsConnections(ideaId: ID!): [AnalyticsConnection!]!
+  """
+  Fetches the dashboard for an idea, creating an empty one on first read
+  """
+  dashboard(ideaId: ID!): Dashboard!
+  """
+  Fetches the numbers for one dashboard widget over the last rangeDays days
+  """
+  widgetData(widgetId: ID!, rangeDays: Int!, refresh: Boolean): WidgetData!
+  """
+  Lists the evidence attached to a test card
+  """
+  evidence(testCardId: ID!): [Evidence!]!
+  """
+  Fetches the numbers and suggested verdict for one piece of evidence
+  """
+  evidenceResult(evidenceId: ID!, refresh: Boolean): EvidenceResult!
+  """
+  Evaluates analytics evidence without saving it, to check a query and rule before adding them
+  """
+  previewAnalyticsEvidence(testCardId: ID!, input: AnalyticsEvidenceInput!): EvidenceResult!
+  """
+  Counts evidence per test card in a canvas, with a combined suggested verdict for cards in Testing
+  """
+  evidenceSummaries(canvasId: ID!): [EvidenceSummary!]!
+  """
+  Lists the test cards in Testing with their evidence verdicts
+  """
+  activeTests(canvasId: ID!, refresh: Boolean): [ActiveTest!]!
+  """
+  Runs an ad hoc analytics query against a data source
+  """
+  runAnalyticsQuery(
+    connectionId: ID!
+    query: AnalyticsQueryInput!
+    startDate: String!
+    endDate: String!
+  ): AnalyticsQueryResult!
+  """
+  Fetches the current live value of a key metric tied to a data source
+  """
+  keyMetricValue(assumptionId: ID!, refresh: Boolean): KeyMetricValue!
+  """
+  Lists every assumption in the Key Metrics section of a canvas, with the live value of those tied to a data source
+  """
+  keyMetrics(canvasId: ID!, refresh: Boolean): [KeyMetric!]!
+  """
+  Fetches an idea's answers to the 5 PM pre-validation framework
+  """
+  fivePmFramework(ideaId: ID!): FivePmFramework!
+}
+
+type Mutation {
+  """
+  Creates a new idea with its lean canvas and the nine standard canvas sections
+  """
+  createIdea(input: CreateIdeaInput!): Idea
+
+  """
+  Updates an existing idea
+  """
+  updateIdea(id: ID!, input: UpdateIdeaInput!): Idea
+
+  """
+  Deletes an idea and its lean canvas
+  """
+  deleteIdea(id: ID!): Idea
+
+  """
+  Sets an idea as the default idea (unsets any other default)
+  """
+  setDefaultIdea(id: ID!): Idea
+
+  """
+  Updates the content of a specific canvas section
+  """
+  updateCanvasSectionContent(id: ID!, content: String!): CanvasSection
+
+  """
+  Creates a new assumption for a given canvas section
+  """
+  createAssumption(input: CreateAssumptionInput!): Assumption
+
+  """
+  Updates an existing assumption
+  """
+  updateAssumption(id: ID!, input: UpdateAssumptionInput!): Assumption
+
+  """
+  Deletes an assumption
+  """
+  deleteAssumption(id: ID!): Assumption # Returns the deleted assumption or null
+  """
+  Reorders assumptions within a canvas section by specifying the full ordered list of assumption IDs
+  """
+  reorderAssumptions(input: ReorderAssumptionsInput!): [Assumption!]!
+  """
+  Reorders test cards within a status column by specifying the full ordered list of test card IDs, or only those belonging to assumptionId when it is provided
+  """
+  reorderTestCards(input: ReorderTestCardsInput!): [TestCard!]!
+  """
+  Creates a new test card for a given assumption
+  """
+  createTestCard(input: CreateTestCardInput!): TestCard
+
+  """
+  Updates an existing test card
+  """
+  updateTestCard(id: ID!, input: UpdateTestCardInput!): TestCard
+
+  """
+  Deletes a test card
+  """
+  deleteTestCard(id: ID!): TestCard # Returns the deleted test card or null
+  """
+  Creates a note for an assumption
+  """
+  createAssumptionNote(input: CreateAssumptionNoteInput!): AssumptionNote
+
+  """
+  Updates an assumption note
+  """
+  updateAssumptionNote(id: ID!, input: UpdateAssumptionNoteInput!): AssumptionNote
+
+  """
+  Deletes an assumption note
+  """
+  deleteAssumptionNote(id: ID!): AssumptionNote
+
+  """
+  Records a fact that supports or contradicts an assumption
+  """
+  createFact(input: CreateFactInput!): Fact
+
+  """
+  Updates a fact
+  """
+  updateFact(id: ID!, input: UpdateFactInput!): Fact
+
+  """
+  Deletes a fact
+  """
+  deleteFact(id: ID!): Fact
+
+  """
+  Creates a note for a test card
+  """
+  createTestCardNote(input: CreateTestCardNoteInput!): TestCardNote
+
+  """
+  Updates a test card note
+  """
+  updateTestCardNote(id: ID!, input: UpdateTestCardNoteInput!): TestCardNote
+
+  """
+  Deletes a test card note
+  """
+  deleteTestCardNote(id: ID!): TestCardNote
+
+  createAnalyticsConnection(ideaId: ID!, input: AnalyticsConnectionInput!): AnalyticsConnection!
+  updateAnalyticsConnection(id: ID!, input: AnalyticsConnectionInput!): AnalyticsConnection!
+  """
+  Deletes a data source and its widgets. Fails while evidence still uses it.
+  """
+  deleteAnalyticsConnection(id: ID!): AnalyticsConnection
+  testAnalyticsConnection(id: ID!): ConnectionTestResult!
+  """
+  Tests data source settings before saving. Pass id to reuse the saved secret when none is given.
+  """
+  testAnalyticsConnectionSettings(
+    ideaId: ID!
+    id: ID
+    input: AnalyticsConnectionInput!
+  ): ConnectionTestResult!
+
+  addDashboardWidget(ideaId: ID!, input: DashboardWidgetInput!): DashboardWidget!
+  updateDashboardWidget(id: ID!, input: DashboardWidgetInput!): DashboardWidget!
+  removeDashboardWidget(id: ID!): DashboardWidget
+  reorderDashboardWidgets(ideaId: ID!, widgetIds: [ID!]!): Dashboard!
+  setDashboardRange(ideaId: ID!, rangeDays: Int!): Dashboard!
+  """
+  Adds each connected provider's recommended widgets, plus Key metrics and Active tests, to the dashboard
+  """
+  addPresetWidgets(ideaId: ID!, connectionId: ID): Dashboard!
+
+  createAnalyticsEvidence(testCardId: ID!, input: AnalyticsEvidenceInput!): Evidence!
+  updateAnalyticsEvidence(id: ID!, input: AnalyticsEvidenceInput!): Evidence!
+  deleteEvidence(id: ID!): Evidence
+  reorderEvidence(testCardId: ID!, evidenceIds: [ID!]!): [Evidence!]!
+
+  """
+  Ties a Key Metrics assumption to a live metric from one of its idea's data sources, replacing any earlier one
+  """
+  setAssumptionMetric(assumptionId: ID!, input: AssumptionMetricInput!): Assumption!
+  """
+  Removes the live metric from an assumption, so it shows as plain text again
+  """
+  clearAssumptionMetric(assumptionId: ID!): Assumption!
+  """
+  Saves answers to some or all of the 5 PM questions for an idea. Answers to questions not listed are kept, and an empty answer clears that question
+  """
+  saveFivePmAnswers(ideaId: ID!, answers: [FivePmAnswerInput!]!): FivePmFramework!
+  """
+  Adds the saved 5 PM answers that map to a lean canvas section as new assumptions on the idea's canvas, one per answer. Never changes or removes existing assumptions, and skips answers that already exist as an assumption in that section
+  """
+  addFivePmAnswersToCanvas(ideaId: ID!): FivePmCanvasResult!
+}
+
+"""
+An idea being evaluated. Each framework used to evaluate it, such as the lean canvas, belongs to the idea.
+"""
+type Idea {
+  id: ID!
+  name: String!
+  description: String
+  isDefault: Boolean!
+  createdAt: String!
+  updatedAt: String!
+  canvas: Canvas!
+  """
+  How many assumptions are on the idea's lean canvas
+  """
+  assumptionCount: Int!
+}
+
+"""
+The lean canvas for an idea
+"""
+type Canvas {
+  id: ID!
+  ideaId: ID!
+  idea: Idea!
+  createdAt: String!
+  updatedAt: String!
+  sections: [CanvasSection!]!
+}
+
+type CanvasSection {
+  id: ID!
+  name: String!
+  content: String
+  createdAt: String! # Using String for simplicity, can use custom DateTime scalar
+  updatedAt: String! # Using String for simplicity, can use custom DateTime scalar
+  canvasId: ID!
+  canvas: Canvas!
+  assumptions: [Assumption!]!
+}
+
+enum AssumptionStatus {
+  NoEvidence
+  EvidenceSupporting
+  EvidenceRefuting
+  EvidenceContradicting
+}
+
+type Assumption {
+  id: ID!
+  description: String!
+  status: AssumptionStatus!
+  position: Int!
+  createdAt: String!
+  updatedAt: String!
+  canvasSectionId: ID!
+  canvasSection: CanvasSection!
+  testCards: [TestCard!]!
+  notes: [AssumptionNote!]!
+  facts: [Fact!]!
+  """
+  The live metric this key metric is tied to. Null for a manual key metric.
+  """
+  metric: AssumptionMetric
+}
+
+"""
+A fact is evidence, backed by sources, that supports or contradicts an assumption
+"""
+type Fact {
+  id: ID!
+  text: String!
+  supports: Boolean!
+  sources: [String!]!
+  createdAt: String!
+  updatedAt: String!
+  assumptionId: ID!
+  assumption: Assumption!
+}
+
+type AssumptionNote {
+  id: ID!
+  content: String!
+  createdAt: String!
+  updatedAt: String!
+  assumptionId: ID!
+  assumption: Assumption!
+}
+
+type TestCard {
+  id: ID!
+  description: String!
+  hypothesis: String!
+  method: String!
+  criteria: String
+  successCriteria: String!
+  targetAudience: String
+  dueDate: String
+  cost: Float
+  status: String!
+  position: Int!
+  results: String
+  learning: String
+  notes: [TestCardNote!]!
+  evidence: [Evidence!]!
+  createdAt: String!
+  updatedAt: String!
+  assumptionId: ID!
+  assumption: Assumption!
+}
+
+type TestCardNote {
+  id: ID!
+  content: String!
+  createdAt: String!
+  updatedAt: String!
+  testCardId: ID!
+  testCard: TestCard!
+}
+
+input CreateIdeaInput {
+  name: String!
+  description: String
+}
+
+input UpdateIdeaInput {
+  name: String
+  description: String
+}
+
+input CreateAssumptionInput {
+  canvasSectionId: ID!
+  description: String!
+}
+
+input UpdateAssumptionInput {
+  description: String
+}
+
+input ReorderAssumptionsInput {
+  canvasSectionId: ID!
+  assumptionIds: [ID!]!
+}
+
+input CreateTestCardInput {
+  assumptionId: ID!
+  description: String!
+  hypothesis: String! # Added
+  method: String! # Added
+  criteria: String! # Added
+  successCriteria: String! # Added
+  targetAudience: String # Added
+  dueDate: String # Added
+  cost: Float # Added
+  status: String! # Added (e.g., default to "defined")
+}
+
+input UpdateTestCardInput {
+  assumptionId: ID
+  description: String
+  hypothesis: String # Added
+  method: String # Added
+  criteria: String # Added
+  successCriteria: String
+  targetAudience: String # Added
+  dueDate: String # Added
+  cost: Float # Added
+  status: String # Added
+  results: String
+  learning: String
+}
+
+input ReorderTestCardsInput {
+  canvasId: ID!
+  status: String!
+  testCardIds: [ID!]!
+  assumptionId: ID
+}
+
+input CreateAssumptionNoteInput {
+  assumptionId: ID!
+  content: String!
+}
+
+input UpdateAssumptionNoteInput {
+  content: String
+}
+
+input CreateFactInput {
+  assumptionId: ID!
+  text: String!
+  """
+  True when the fact supports the assumption, false when it contradicts it
+  """
+  supports: Boolean!
+  """
+  Links that back up the fact
+  """
+  sources: [String!]
+}
+
+input UpdateFactInput {
+  text: String
+  supports: Boolean
+  sources: [String!]
+}
+
+input CreateTestCardNoteInput {
+  testCardId: ID!
+  content: String!
+}
+
+input UpdateTestCardNoteInput {
+  content: String
+}
+
+type ProviderField {
+  key: String!
+  label: String!
+  placeholder: String!
+  required: Boolean!
+  helperText: String
+}
+
+type FieldOption {
+  value: String!
+  label: String!
+  format: String!
+}
+
+type WidgetPreset {
+  key: String!
+  title: String!
+  type: String!
+  width: Int!
+  query: AnalyticsQuery!
+  flagAnomalies: Boolean!
+}
+
+type AnalyticsProviderInfo {
+  key: String!
+  label: String!
+  description: String!
+  configFields: [ProviderField!]!
+  secretField: ProviderField
+  metrics: [FieldOption!]!
+  dimensions: [FieldOption!]!
+  filterFields: [FieldOption!]!
+  presets: [WidgetPreset!]!
+  setupHint: String
+  lagDays: Int!
+}
+
+type ConfigEntry {
+  key: String!
+  value: String!
+}
+
+input ConfigEntryInput {
+  key: String!
+  value: String!
+}
+
+type AnalyticsConnection {
+  id: ID!
+  ideaId: ID!
+  provider: String!
+  providerLabel: String!
+  name: String!
+  description: String!
+  config: [ConfigEntry!]!
+  hasSecret: Boolean!
+  lastCheckedAt: String
+  lastError: String
+  widgetCount: Int!
+  evidenceCount: Int!
+  keyMetricCount: Int!
+  createdAt: String!
+}
+
+input AnalyticsConnectionInput {
+  provider: String!
+  name: String!
+  config: [ConfigEntryInput!]!
+  """
+  Write-only. Leave out to keep the saved secret.
+  """
+  secret: String
+}
+
+type ConnectionTestResult {
+  ok: Boolean!
+  message: String!
+  errorKind: String
+}
+
+type QueryFilter {
+  field: String!
+  operator: String!
+  values: [String!]!
+}
+
+input QueryFilterInput {
+  field: String!
+  """
+  equals, contains, beginsWith or inList
+  """
+  operator: String!
+  values: [String!]!
+}
+
+type AnalyticsQuery {
+  metrics: [String!]!
+  dimension: String
+  filters: [QueryFilter!]!
+  limit: Int
+}
+
+input AnalyticsQueryInput {
+  metrics: [String!]!
+  dimension: String
+  filters: [QueryFilterInput!]
+  limit: Int
+}
+
+type Dashboard {
+  id: ID!
+  ideaId: ID!
+  rangeDays: Int!
+  widgets: [DashboardWidget!]!
+}
+
+type DashboardWidget {
+  id: ID!
+  type: String!
+  title: String!
+  position: Int!
+  width: Int!
+  connectionId: ID
+  connection: AnalyticsConnection
+  query: AnalyticsQuery
+  flagAnomalies: Boolean!
+}
+
+input DashboardWidgetInput {
+  """
+  statGroup, timeSeries, topList, activeTests or keyMetrics
+  """
+  type: String!
+  title: String!
+  """
+  Columns out of 12: 6 for half width, 12 for full width
+  """
+  width: Int!
+  connectionId: ID
+  query: AnalyticsQueryInput
+  flagAnomalies: Boolean
+}
+
+type DateRange {
+  startDate: String!
+  endDate: String!
+}
+
+type DailyPoint {
+  date: String!
+  value: Float!
+  mean: Float
+  anomaly: Boolean!
+}
+
+type MetricColumn {
+  metric: String!
+  label: String!
+  format: String!
+}
+
+type MetricSeries {
+  metric: String!
+  label: String!
+  format: String!
+  total: Float!
+  previousTotal: Float
+  daily: [DailyPoint!]!
+}
+
+type ResultRow {
+  key: String!
+  values: [Float!]!
+}
+
+type SourceError {
+  kind: String!
+  message: String!
+}
+
+type WidgetData {
+  widgetId: ID!
+  error: SourceError
+  range: DateRange
+  previousRange: DateRange
+  fetchedAt: String!
+  columns: [MetricColumn!]!
+  series: [MetricSeries!]!
+  rows: [ResultRow!]!
+}
+
+type AnalyticsQueryResult {
+  columns: [MetricColumn!]!
+  series: [MetricSeries!]!
+  rows: [ResultRow!]!
+}
+
+type VerdictRule {
+  kind: String!
+  target: Float
+  minDays: Int
+  value: Float
+  minSample: Float
+  keys: [String!]
+  atLeast: Float
+  key: String
+  withinTop: Int
+  otherKey: String
+  minCompleteWeeks: Int
+  match: String
+}
+
+"""
+A verdict rule. Set kind, then the fields that kind uses:
+targetByDueDate (target, minDays), atLeast or atMost (value, minSample optional),
+shareOf (keys, atLeast as a 0 to 1 share, minSample), topRank (key, withinTop, minDays),
+beats (key, otherKey, minCompleteWeeks). For shareOf, topRank and beats, match is exact (default)
+or contains, which groups every row whose key contains the given text, e.g. "reddit".
+"""
+input VerdictRuleInput {
+  kind: String!
+  target: Float
+  minDays: Int
+  value: Float
+  minSample: Float
+  keys: [String!]
+  atLeast: Float
+  key: String
+  withinTop: Int
+  otherKey: String
+  minCompleteWeeks: Int
+  match: String
+}
+
+type Evidence {
+  id: ID!
+  testCardId: ID!
+  type: String!
+  title: String!
+  position: Int!
+  createdAt: String!
+  analytics: AnalyticsEvidence
+}
+
+type AnalyticsEvidence {
+  connectionId: ID!
+  connection: AnalyticsConnection!
+  query: AnalyticsQuery!
+  startDate: String!
+  endDate: String
+  rule: VerdictRule
+  externalUrl: String
+}
+
+input AnalyticsEvidenceInput {
+  title: String!
+  connectionId: ID!
+  query: AnalyticsQueryInput!
+  """
+  YYYY-MM-DD
+  """
+  startDate: String!
+  """
+  YYYY-MM-DD. Leave out to use the test card's due date.
+  """
+  endDate: String
+  """
+  Leave out to show the metric for context only, with no verdict.
+  """
+  rule: VerdictRuleInput
+  externalUrl: String
+}
+
+type Stat {
+  label: String!
+  value: String!
+}
+
+type EvidenceResult {
+  evidenceId: ID
+  verdict: String
+  headline: String!
+  stats: [Stat!]!
+  target: Float
+  projection: Float
+  progress: Float
+  total: Float
+  format: String!
+  error: SourceError
+  window: DateRange!
+  dataEnd: String!
+  daily: [DailyPoint!]!
+  fetchedAt: String!
+}
+
+type EvidenceSummary {
+  testCardId: ID!
+  count: Int!
+  verdict: String
+}
+
+type ActiveTest {
+  testCard: TestCard!
+  evidenceCount: Int!
+  verdict: String
+  headline: String
+  progress: Float
+  providers: [String!]!
+}
+
+type AssumptionMetric {
+  connectionId: ID!
+  connection: AnalyticsConnection!
+  query: AnalyticsQuery!
+  """
+  total (the sum over the last rangeDays days) or latest (the most recent daily value)
+  """
+  aggregation: String!
+  rangeDays: Int!
+}
+
+input AssumptionMetricInput {
+  connectionId: ID!
+  """
+  Exactly one metric. Filters are optional and dimension is ignored.
+  """
+  query: AnalyticsQueryInput!
+  """
+  total (the sum over the last rangeDays days, e.g. sign-ups) or latest (the most recent daily value, e.g. active subscribers)
+  """
+  aggregation: String!
+  """
+  Days counted for a total, 1 to 365. Defaults to 28.
+  """
+  rangeDays: Int
+}
+
+type KeyMetricValue {
+  assumptionId: ID!
+  metric: String!
+  label: String!
+  format: String!
+  aggregation: String!
+  rangeDays: Int!
+  value: Float
+  formatted: String
+  previousValue: Float
+  asOf: String
+  range: DateRange!
+  error: SourceError
+  fetchedAt: String!
+}
+
+type KeyMetric {
+  assumption: Assumption!
+  provider: String
+  providerLabel: String
+  value: KeyMetricValue
+}
+
+"""
+An idea's answers to the 5 PM pre-validation framework (Problem, Purchaser, Pricing Model, Market, Product-Founder Fit, Pain to Validate)
+"""
+type FivePmFramework {
+  id: ID!
+  ideaId: ID!
+  """
+  The six Ps in order of importance, each with the questions to answer
+  """
+  sections: [FivePmSection!]!
+  """
+  The saved answers, keyed by question id. Unanswered questions are left out
+  """
+  answers: [FivePmAnswer!]!
+  updatedAt: String
+}
+
+type FivePmSection {
+  id: ID!
+  title: String!
+  summary: String!
+  questions: [FivePmQuestion!]!
+}
+
+type FivePmQuestion {
+  id: ID!
+  prompt: String!
+  hint: String!
+  """
+  The lean canvas section this question's answer can be added to as assumptions, or null if it has none
+  """
+  canvasSection: String
+  """
+  How the answer is entered: text, select (one of options), dollars (a US dollar amount), or arpa (monthly dollars, calculated from the price for subscription and one-time pricing)
+  """
+  kind: String!
+  options: [FivePmOption!]
+  """
+  Only shown when the other question's answer is one of these values
+  """
+  showWhen: FivePmCondition
+}
+
+type FivePmOption {
+  value: String!
+  label: String!
+}
+
+type FivePmCondition {
+  questionId: String!
+  values: [String!]!
+}
+
+type FivePmCanvasResult {
+  addedCount: Int!
+  skippedCount: Int!
+}
+
+type FivePmAnswer {
+  questionId: String!
+  answer: String!
+}
+
+input FivePmAnswerInput {
+  questionId: String!
+  answer: String!
+}

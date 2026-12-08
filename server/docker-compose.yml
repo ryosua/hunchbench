@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      # Reference variables from .env file (or system environment)
+      POSTGRES_USER: ${DB_USER:-postgres} # Default to 'postgres' if DB_USER is not set
+      POSTGRES_PASSWORD: ${DB_PASSWORD?Variable DB_PASSWORD must be set in .env file} # Require DB_PASSWORD to be set
+    ports:
+      - '5432' # Expose container port 5432 to a random available host port
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Persist data using a Docker volume
+
+volumes:
+  postgres_data: # Define the volume
