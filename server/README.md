@@ -57,8 +57,13 @@ Earlier versions ran on Postgres in Docker. To copy that data into SQLite, keep 
 running and run:
 
 ```bash
-yarn migrate:pg-to-sqlite --from "postgresql://postgres:<password>@localhost:5432/postgres"
+yarn migrate:pg-to-sqlite --write-key
 ```
+
+It reads the Postgres URL from `DATABASE_URL` in your old `server/.env` (or pass
+`--from "postgresql://postgres:<password>@localhost:5432/postgres"`). Once the copy is done, remove
+`DATABASE_URL` and `DB_PASSWORD` from `server/.env`: the API refuses to start while `DATABASE_URL`
+points at Postgres, so it never opens an empty database by mistake.
 
 It creates the SQLite file (the app database by default, or `--to <file>`), copies every table in
 dependency order keeping IDs and timestamps, and prints row counts for both sides. It refuses to

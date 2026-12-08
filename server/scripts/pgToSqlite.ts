@@ -2,8 +2,8 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { existsSync, mkdirSync, renameSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { databasePath } from '../src/config.js'
-import { createPrismaClient } from '../src/db.js'
+import { databasePath, isPostgresUrl } from '../src/config.js'
+import { createPrismaClient } from '../src/db/client.js'
 import { SECRET_KEY_FILE, writeKeyFile } from '../src/analytics/secrets.js'
 import { backupFileName } from '../src/db/backup.js'
 import { migrateDatabase, migrationsDir, readMigrations } from '../src/db/migrate.js'
@@ -19,16 +19,22 @@ const { values } = parseArgs({
   },
 })
 
-const from = values.from ?? process.env.POSTGRES_URL
+const envDatabaseUrl = process.env.DATABASE_URL
+const oldPostgresUrl = envDatabaseUrl && isPostgresUrl(envDatabaseUrl) ? envDatabaseUrl : undefined
+const from = values.from ?? process.env.POSTGRES_URL ?? oldPostgresUrl
 if (!from) {
   console.error(
-    'Usage: yarn migrate:pg-to-sqlite --from <postgres url> [--to <file>] [--replace] [--write-key]\n' +
+    'Usage: yarn migrate:pg-to-sqlite [--from <postgres url>] [--to <file>] [--replace] [--write-key]\n' +
+      'Without --from it uses POSTGRES_URL, or DATABASE_URL from server/.env when it points at Postgres.\n' +
       'The default --to is the app database. --replace moves an existing file aside first.\n' +
       '--write-key saves CREDENTIALS_ENCRYPTION_KEY as secret.key next to it, so saved Sender.net tokens keep working.'
   )
   process.exit(1)
 }
-const to = path.resolve(values.to ?? databasePath())
+const to = path.resolve(
+  values.to ??
+    databasePath({ ...process.env, DATABASE_URL: oldPostgresUrl ? undefined : envDatabaseUrl })
+)
 
 const utcDate = (date: Date) =>
   new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))

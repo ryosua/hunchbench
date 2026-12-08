@@ -20,7 +20,16 @@ export const defaultDataDir = (
   return path.join(env.XDG_CONFIG_HOME ?? path.join(home, '.config'), APP_NAME)
 }
 
+export const isPostgresUrl = (url: string) => /^postgres(ql)?:/.test(url)
+
 export const pathFromDatabaseUrl = (url: string) => {
+  if (isPostgresUrl(url)) {
+    throw new Error(
+      'DATABASE_URL points at Postgres, but Hunchbench now stores its data in SQLite. ' +
+        'Copy your data with "yarn migrate:pg-to-sqlite" in server/ (see server/README.md), ' +
+        'then remove DATABASE_URL from server/.env.'
+    )
+  }
   if (!url.startsWith('file:')) {
     throw new Error(
       `DATABASE_URL must be a SQLite file URL such as file:./hunchbench.db (got "${url.split(':')[0]}:...")`

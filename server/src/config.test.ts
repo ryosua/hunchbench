@@ -46,11 +46,17 @@ describe('databasePath', () => {
 })
 
 describe('pathFromDatabaseUrl', () => {
-  it('accepts file:// URLs', () => {
-    expect(pathFromDatabaseUrl('file:///data/c.db')).toBe(path.resolve('/data/c.db'))
+  it('explains how to move off a Postgres DATABASE_URL', () => {
+    expect(() =>
+      pathFromDatabaseUrl('postgresql://postgres:secret@localhost:5432/postgres')
+    ).toThrow(/yarn migrate:pg-to-sqlite/)
   })
 
-  it('rejects a Postgres URL with a hint', () => {
-    expect(() => pathFromDatabaseUrl('postgresql://u:p@localhost/db')).toThrow('SQLite file URL')
+  it('refuses other non-file URLs', () => {
+    expect(() => pathFromDatabaseUrl('mysql://localhost/db')).toThrow(/must be a SQLite file URL/)
+  })
+
+  it('accepts file:// URLs', () => {
+    expect(pathFromDatabaseUrl('file:///data/c.db')).toBe(path.resolve('/data/c.db'))
   })
 })

@@ -18,7 +18,7 @@
     "db:seed": "node --env-file-if-exists=.env --loader ts-node/esm scripts/db.ts seed",
     "db:backup": "node --env-file-if-exists=.env --loader ts-node/esm scripts/db.ts backup",
     "db:restore": "node --env-file-if-exists=.env --loader ts-node/esm scripts/db.ts restore",
-    "migrate:pg-to-sqlite": "prisma generate --schema prisma/postgres/schema.prisma && node --env-file-if-exists=.env --loader ts-node/esm scripts/pgToSqlite.ts",
+    "migrate:pg-to-sqlite": "prisma generate --config prisma/postgres/prisma.config.ts && node --env-file-if-exists=.env --loader ts-node/esm scripts/pgToSqlite.ts",
     "prisma:generate": "prisma generate",
     "prisma:studio": "prisma studio"
   },
