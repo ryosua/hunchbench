@@ -1,12 +1,12 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 // Represents an idea being evaluated. Each framework used to evaluate it hangs off the idea.
@@ -86,7 +86,7 @@ model TestCard {
   criteria          String   // Renamed from successCriteria for clarity? Or keep both? Let's keep successCriteria for now.
   successCriteria   String   // What defines success
   targetAudience    String?  // Added (Optional?)
-  dueDate           DateTime? @db.Date // Added (Optional due date)
+  dueDate           DateTime? // Added (Optional due date)
   cost              Float?   // Added (Optional?)
   status            String   // Added status field
   position          Int      @default(0)
@@ -116,7 +116,7 @@ model Fact {
   id           String     @id @default(cuid())
   text         String
   supports     Boolean    @default(true)
-  sources      String[]   @default([])
+  sources      Json       @default("[]")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   assumptionId String
@@ -202,8 +202,8 @@ model AnalyticsEvidence {
   connectionId String
   connection   AnalyticsConnection @relation(fields: [connectionId], references: [id], onDelete: Restrict)
   query        Json
-  startDate    DateTime            @db.Date
-  endDate      DateTime?           @db.Date
+  startDate    DateTime
+  endDate      DateTime?
   rule         Json?
   externalUrl  String?
 }
@@ -220,4 +220,11 @@ model AssumptionMetric {
   updatedAt    DateTime            @updatedAt
 
   @@index([connectionId])
+}
+
+// App settings that aren't tied to an idea, such as the Google service account key (stored encrypted)
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

@@ -25,7 +25,7 @@ export const toSourceError = (error: unknown): SourceError => {
   if (googleCredentialProblems.test(message)) {
     return {
       kind: 'credentials',
-      message: `Google credentials are missing or expired on the server (${message.split('\n')[0]}). Set GOOGLE_SERVICE_ACCOUNT_JSON, or sign in locally with \`gcloud auth application-default login\`.`,
+      message: `Google credentials are missing or expired (${message.split('\n')[0]}). Paste a service account key in Settings, or sign in locally with \`gcloud auth application-default login\`.`,
     }
   }
   if (

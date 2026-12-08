@@ -1,6 +1,0 @@
-# This file overrides settings in docker-compose.yml for local development
-version: '3.8' # Version should match the base file for consistency
-services:
-  db:
-    ports:
-      - '5432:5432' # Map host port 5432 to container port 5432 for dev

@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { GET_IDEAS } from './graphql/queries'
 import { CREATE_IDEA, DELETE_IDEA, SET_DEFAULT_IDEA, UPDATE_IDEA } from './graphql/mutations'
+import { GET_GOOGLE_SERVICE_ACCOUNT } from './graphql/settings'
 
 vi.mock('./components/LeanCanvas', () => ({
   default: ({ selectedCanvasId }: { selectedCanvasId: string }) => (
@@ -647,6 +648,26 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'Use with Claude (MCP)' })
     ).toBeInTheDocument()
+  })
+
+  it('opens Settings from the top bar', async () => {
+    const user = userEvent.setup()
+    renderApp(
+      [
+        twoIdeasMock,
+        {
+          request: { query: GET_GOOGLE_SERVICE_ACCOUNT },
+          result: { data: { googleServiceAccount: { source: 'NONE', clientEmail: null } } },
+        },
+      ],
+      '/ideas/idea-1'
+    )
+
+    await screen.findByTestId('lean-canvas')
+    await user.click(screen.getByRole('link', { name: 'Settings' }))
+
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/settings')
   })
 
   it('toggles between light and dark mode', async () => {

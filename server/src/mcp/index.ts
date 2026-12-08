@@ -3,10 +3,23 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 
 import { canvasTools, canvasToolsByName } from './tools.js'
-import { createHttpExecutor } from './executor.js'
+import { createHttpExecutor, type GraphQLExecutor } from './executor.js'
+import { createDatabaseExecutor } from './local.js'
 
-const graphqlUrl = process.env.GRAPHQL_URL ?? 'http://localhost:4000/'
-const executor = createHttpExecutor(graphqlUrl)
+const executorFromEnvironment = async (): Promise<{
+  executor: GraphQLExecutor
+  description: string
+}> => {
+  if (process.env.GRAPHQL_URL && !process.env.HUNCHBENCH_DB) {
+    return {
+      executor: createHttpExecutor(process.env.GRAPHQL_URL),
+      description: process.env.GRAPHQL_URL,
+    }
+  }
+  return createDatabaseExecutor()
+}
+
+const connection = executorFromEnvironment()
 
 const server = new Server({ name: 'hunchbench', version: '1.0.0' }, { capabilities: { tools: {} } })
 
@@ -29,6 +42,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 
   try {
+    const { executor } = await connection
     const result = await tool.execute(request.params.arguments ?? {}, executor)
     return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
   } catch (error) {
@@ -42,8 +56,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 })
 
 const main = async () => {
+  const { description } = await connection
   await server.connect(new StdioServerTransport())
-  console.error(`hunchbench MCP server ready, talking to ${graphqlUrl}`)
+  console.error(`hunchbench MCP server ready, using ${description}`)
 }
 
 main().catch((error) => {

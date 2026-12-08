@@ -100,6 +100,10 @@ type Query {
   Fetches an idea's answers to the 5 PM pre-validation framework
   """
   fivePmFramework(ideaId: ID!): FivePmFramework!
+  """
+  Which Google service account the Google Analytics and Search Console data sources use
+  """
+  googleServiceAccount: GoogleServiceAccount!
 }
 
 type Mutation {
@@ -256,6 +260,32 @@ type Mutation {
   Adds the saved 5 PM answers that map to a lean canvas section as new assumptions on the idea's canvas, one per answer. Never changes or removes existing assumptions, and skips answers that already exist as an assumption in that section
   """
   addFivePmAnswersToCanvas(ideaId: ID!): FivePmCanvasResult!
+  """
+  Saves a Google service account key (the JSON key file), encrypted, for the Google data sources to use
+  """
+  saveGoogleServiceAccount(keyJson: String!): GoogleServiceAccount!
+  """
+  Removes the saved Google service account key
+  """
+  clearGoogleServiceAccount: GoogleServiceAccount!
+}
+
+"""
+Where the Google credentials come from: SAVED (a key pasted in Settings), ENVIRONMENT (GOOGLE_SERVICE_ACCOUNT_JSON), APPLICATION_DEFAULT (gcloud Application Default Credentials) or NONE
+"""
+enum GoogleCredentialSource {
+  SAVED
+  ENVIRONMENT
+  APPLICATION_DEFAULT
+  NONE
+}
+
+"""
+The Google service account the Google data sources use
+"""
+type GoogleServiceAccount {
+  source: GoogleCredentialSource!
+  clientEmail: String
 }
 
 """

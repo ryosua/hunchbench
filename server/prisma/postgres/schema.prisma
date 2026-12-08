@@ -1,0 +1,223 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../../scripts/generated/postgres"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Represents an idea being evaluated. Each framework used to evaluate it hangs off the idea.
+model Idea {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  canvas      Canvas?
+  dashboard            Dashboard?
+  analyticsConnections AnalyticsConnection[]
+  fivePmFramework      FivePmFramework?
+}
+
+// The idea's answers to the 5 PM pre-validation framework, keyed by question id
+model FivePmFramework {
+  ideaId    String   @id
+  idea      Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  answers   Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Represents the Lean Canvas for an idea
+model Canvas {
+  id          String         @id @default(cuid())
+  ideaId      String         @unique
+  idea        Idea           @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  sections    CanvasSection[] // A canvas can have multiple sections
+}
+
+// Represents one of the 9 sections of the Lean Canvas
+model CanvasSection {
+  id        String   @id @default(cuid())
+  name      String   // e.g., "Problem", "Solution", "Key Metrics", etc.
+  content   String?  // The text content within the section box
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  canvasId  String   // Foreign key to Canvas
+  canvas    Canvas   @relation(fields: [canvasId], references: [id], onDelete: Cascade)
+  
+  assumptions Assumption[] // A section can have multiple assumptions
+  
+  @@unique([canvasId, name]) // Each section name is unique within a canvas
+}
+
+// Represents an assumption linked to a specific canvas section
+model Assumption {
+  id              String   @id @default(cuid())
+  description     String
+  position        Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  canvasSectionId String        // Foreign key to CanvasSection
+  canvasSection   CanvasSection @relation(fields: [canvasSectionId], references: [id]) // Relation field
+
+  testCards       TestCard[]    // An assumption can have multiple test cards
+  notes           AssumptionNote[]
+  facts           Fact[]
+  metric          AssumptionMetric?
+
+  @@index([canvasSectionId, position])
+}
+
+// Represents a test card used to validate an assumption
+model TestCard {
+  id                String   @id @default(cuid())
+  description       String   // What is being tested (Maybe rename to 'name' or 'title'?)
+  hypothesis        String   // Added
+  method            String   // Added
+  criteria          String   // Renamed from successCriteria for clarity? Or keep both? Let's keep successCriteria for now.
+  successCriteria   String   // What defines success
+  targetAudience    String?  // Added (Optional?)
+  dueDate           DateTime? @db.Date // Added (Optional due date)
+  cost              Float?   // Added (Optional?)
+  status            String   // Added status field
+  position          Int      @default(0)
+  results           String?  // Outcome of the test
+  learning          String?  // What was learned
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  assumptionId      String     // Foreign key to Assumption
+  assumption        Assumption @relation(fields: [assumptionId], references: [id], onDelete: Cascade) // Relation field
+  notes             TestCardNote[]
+  evidence          Evidence[]
+
+  @@index([status, position])
+}
+
+model AssumptionNote {
+  id           String     @id @default(cuid())
+  content      String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  assumptionId String
+  assumption   Assumption @relation(fields: [assumptionId], references: [id], onDelete: Cascade)
+}
+
+model Fact {
+  id           String     @id @default(cuid())
+  text         String
+  supports     Boolean    @default(true)
+  sources      String[]   @default([])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  assumptionId String
+  assumption   Assumption @relation(fields: [assumptionId], references: [id], onDelete: Cascade)
+
+  @@index([assumptionId])
+}
+
+model TestCardNote {
+  id         String   @id @default(cuid())
+  content    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  testCardId String
+  testCard   TestCard @relation(fields: [testCardId], references: [id], onDelete: Cascade)
+}
+
+
+model Dashboard {
+  id        String            @id @default(cuid())
+  ideaId    String            @unique
+  idea      Idea              @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  rangeDays Int               @default(28)
+  widgets   DashboardWidget[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model DashboardWidget {
+  id           String               @id @default(cuid())
+  dashboardId  String
+  dashboard    Dashboard            @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  type         String
+  title        String
+  position     Int                  @default(0)
+  width        Int                  @default(12)
+  connectionId String?
+  connection   AnalyticsConnection? @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  query        Json?
+  options      Json?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([dashboardId, position])
+}
+
+model AnalyticsConnection {
+  id            String              @id @default(cuid())
+  ideaId        String
+  idea          Idea                @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  provider      String
+  name          String
+  config        Json
+  secret        String?
+  lastCheckedAt DateTime?
+  lastError     String?
+  widgets       DashboardWidget[]
+  evidence      AnalyticsEvidence[]
+  keyMetrics    AssumptionMetric[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([ideaId])
+}
+
+model Evidence {
+  id         String             @id @default(cuid())
+  testCardId String
+  testCard   TestCard           @relation(fields: [testCardId], references: [id], onDelete: Cascade)
+  type       String
+  title      String
+  position   Int                @default(0)
+  analytics  AnalyticsEvidence?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@index([testCardId, position])
+}
+
+model AnalyticsEvidence {
+  evidenceId   String              @id
+  evidence     Evidence            @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  connectionId String
+  connection   AnalyticsConnection @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+  query        Json
+  startDate    DateTime            @db.Date
+  endDate      DateTime?           @db.Date
+  rule         Json?
+  externalUrl  String?
+}
+
+model AssumptionMetric {
+  assumptionId String              @id
+  assumption   Assumption          @relation(fields: [assumptionId], references: [id], onDelete: Cascade)
+  connectionId String
+  connection   AnalyticsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  query        Json
+  aggregation  String
+  rangeDays    Int                 @default(28)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([connectionId])
+}

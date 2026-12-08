@@ -7,7 +7,17 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   // Global ignores first
-  { ignores: ['dist', 'server/dist', 'scripts/demo-video/out'] },
+  {
+    ignores: [
+      'dist',
+      'server/dist',
+      'server/src/generated',
+      'server/scripts/generated',
+      'desktop/build',
+      'desktop/dist',
+      'scripts/demo-video/out',
+    ],
+  },
 
   // Base JS config
   js.configs.recommended,
@@ -15,6 +25,19 @@ export default tseslint.config(
   // Base TS configs (includes parser, plugin, and recommended rules)
   // This applies the @typescript-eslint plugin and its rules globally initially
   ...tseslint.configs.recommended,
+
+  {
+    files: ['desktop/scripts/**/*.{mjs,cjs}'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
+
+  {
+    files: ['desktop/scripts/**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 
   {
     files: ['scripts/demo-video/**/*.mjs'],

@@ -1,0 +1,50 @@
+appId: com.hunchbench.app
+productName: Hunchbench
+directories:
+  output: dist
+afterPack: scripts/afterPack.cjs
+files:
+  - build/main/**
+  - icons/icon.png
+  - package.json
+extraResources:
+  - from: build/server
+    to: server
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  icon: icons/icon-mac.png
+  identity: null
+win:
+  target: nsis
+  icon: icons/icon.png
+nsis:
+  oneClick: true
+  perMachine: false
+linux:
+  target: AppImage
+  category: Office
+  icon: icons/icon.png
+publish:
+  provider: github
+  owner: ryosua
+  repo: hunchbench
+  releaseType: draft
+releaseInfo:
+  releaseNotes: |
+    Download the installer for your computer below: the .dmg for macOS (Apple silicon), the .exe
+    for Windows or the .AppImage for Linux.
+
+    Only the macOS build is tested by hand. The Windows and Linux builds are provided as is; bug
+    reports are welcome.
+
+    The app is not code signed yet, so your computer warns you the first time you open it:
+
+    - macOS: open the .dmg, drag Hunchbench to Applications, then right click Hunchbench in
+      Applications and choose Open, and Open again. If macOS only offers to move it to the Trash,
+      open System Settings → Privacy & Security and click Open Anyway.
+    - Windows: when SmartScreen says it protected your PC, click More info, then Run anyway.
+    - Linux: make the .AppImage executable (chmod +x) and run it.
+
+    Upgrading from the Postgres version? See "Moving data from the old Postgres setup" in
+    server/README.md before opening the app.

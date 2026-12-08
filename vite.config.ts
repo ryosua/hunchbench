@@ -10,6 +10,11 @@ const viteConfig = defineViteConfig({
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
+  server: {
+    proxy: {
+      '/graphql': process.env.HUNCHBENCH_API_ORIGIN ?? 'http://localhost:4000',
+    },
+  },
 })
 
 const vitestConfig = defineVitestConfig({

@@ -648,6 +648,8 @@ export const resolvers = {
       prisma.assumption.findUnique({
         where: { id: parent.assumptionId },
       }),
+    sources: (parent: { sources: unknown }) =>
+      Array.isArray(parent.sources) ? parent.sources.map(String) : [],
     createdAt: (parent: { createdAt: Date }) => parent.createdAt.toISOString(),
     updatedAt: (parent: { updatedAt: Date }) => parent.updatedAt.toISOString(),
   },

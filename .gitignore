@@ -33,3 +33,11 @@ package.lock
 server/package.lock
 
 *.tsbuildinfo
+
+# Desktop app build output
+desktop/build
+desktop/dist
+
+# Generated Prisma clients
+server/src/generated
+server/scripts/generated

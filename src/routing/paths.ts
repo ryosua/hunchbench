@@ -19,3 +19,5 @@ export const validationPath = (ideaId: string) => `${ideaPath(ideaId)}/validatio
 
 export const landingPath = ({ id, assumptionCount }: { id: string; assumptionCount: number }) =>
   assumptionCount > 0 ? ideaPath(id) : validationPath(id)
+
+export const SETTINGS_PATH = '/settings'

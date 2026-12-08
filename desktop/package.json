@@ -1,0 +1,27 @@
+{
+  "name": "hunchbench",
+  "productName": "Hunchbench",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "description": "Hunchbench desktop app",
+  "author": "Hunchbench",
+  "main": "build/main/main.cjs",
+  "scripts": {
+    "build:main": "node scripts/buildMain.mjs",
+    "stage": "node scripts/stageServer.mjs",
+    "dist": "node scripts/dist.mjs",
+    "build": "yarn build:main && yarn stage && yarn dist",
+    "start": "yarn build:main && electron .",
+    "type:check": "tsc --noEmit",
+    "dev": "node scripts/dev.mjs",
+    "icons": "electron scripts/renderIcons.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "~6.0.3"
+  }
+}

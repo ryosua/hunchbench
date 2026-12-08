@@ -1,4 +1,4 @@
-import type { AnalyticsConnection, AssumptionMetric, Prisma } from '@prisma/client'
+import type { AnalyticsConnection, AssumptionMetric, Prisma } from '../generated/prisma/client.js'
 import { GraphQLError } from 'graphql'
 import { prisma } from '../db.js'
 import { KEY_METRICS_SECTION } from './keyMetrics.js'

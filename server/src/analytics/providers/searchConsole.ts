@@ -2,7 +2,7 @@ import { searchconsole, type searchconsole_v1 } from '@googleapis/searchconsole'
 import { addDays, datesIn } from '../dates.js'
 import { NotConfiguredError } from '../sourceErrors.js'
 import type { AnalyticsProvider, MetricResult, QueryFilter, RunRequest } from '../types.js'
-import { createGoogleAuth, googleSetupHint } from './google.js'
+import { createGoogleAuth, googleSetupHint, onGoogleCredentialsChange } from './google.js'
 
 export type SearchRequest = searchconsole_v1.Schema$SearchAnalyticsQueryRequest
 export type SearchResponse = searchconsole_v1.Schema$SearchAnalyticsQueryResponse
@@ -114,11 +114,17 @@ export const parseSearch = (responses: SearchResponses, request: RunRequest): Me
   }
 }
 
-let client: searchconsole_v1.Searchconsole | undefined
+let client: Promise<searchconsole_v1.Searchconsole> | undefined
+
+onGoogleCredentialsChange(() => {
+  client = undefined
+})
+
+const createClient = async () => searchconsole({ version: 'v1', auth: await createGoogleAuth() })
 
 const query = async (siteUrl: string, requestBody: SearchRequest) => {
-  client ??= searchconsole({ version: 'v1', auth: createGoogleAuth() })
-  return (await client.searchanalytics.query({ siteUrl, requestBody })).data
+  client ??= createClient()
+  return (await (await client).searchanalytics.query({ siteUrl, requestBody })).data
 }
 
 const siteOf = (config: Record<string, string>) => {

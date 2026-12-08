@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client'
-import { PrismaPg } from '@prisma/adapter-pg'
+import { databasePath } from './config.js'
+import { createPrismaClient } from './db/client.js'
 
-export const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-})
+export { BUSY_TIMEOUT_MS, createPrismaClient } from './db/client.js'
+
+export const prisma = createPrismaClient(databasePath())
