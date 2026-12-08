@@ -10,7 +10,44 @@ A workbench for startup ideas. Hunchbench turns a hunch into assumptions you can
 
 Learn more at [hunchbench.com](https://hunchbench.com/).
 
-## Running locally
+## Download
+
+Get the latest installer from [GitHub Releases](https://github.com/ryosua/hunchbench/releases): the `.dmg` for macOS (Apple silicon), the `.exe` for Windows or the `.AppImage` for Linux. There is nothing else to install. Your data stays in one file on your computer (`hunchbench.db` in the app data folder) that you can back up from the File menu or by copying it.
+
+Only the macOS build is tested by hand. The Windows and Linux builds are provided as is, and bug reports are welcome.
+
+### Opening an unsigned app
+
+The app isn't code signed yet, so your computer warns you the first time you open it:
+
+- **macOS:** drag Hunchbench from the `.dmg` into Applications, then right click it in Applications, choose **Open**, and choose **Open** again. If macOS only offers to move it to the Trash, open **System Settings → Privacy & Security** and click **Open Anyway**.
+- **Windows:** when SmartScreen says it protected your PC, click **More info**, then **Run anyway**.
+- **Linux:** make the AppImage executable (`chmod +x Hunchbench-*.AppImage`) and run it.
+
+### Using it with Claude
+
+Click **Use with Claude** in the top bar, then **Connect to Claude Desktop**, and restart Claude Desktop. Claude's Hunchbench tools read and write your data directly, so they work even while the app is closed.
+
+Using another MCP client? Point it at the app's own binary, run as Node, with the database path. On macOS:
+
+```json
+{
+  "mcpServers": {
+    "hunchbench": {
+      "command": "/Applications/Hunchbench.app/Contents/MacOS/Hunchbench",
+      "args": ["/Applications/Hunchbench.app/Contents/Resources/server/mcp.js"],
+      "env": {
+        "ELECTRON_RUN_AS_NODE": "1",
+        "HUNCHBENCH_DB": "/Users/<you>/Library/Application Support/Hunchbench/hunchbench.db"
+      }
+    }
+  }
+}
+```
+
+On Windows the binary is `%LOCALAPPDATA%\Programs\Hunchbench\Hunchbench.exe`, the script is `resources\server\mcp.js` next to it, and the database is `%APPDATA%\Hunchbench\hunchbench.db`.
+
+## Running from source
 
 You need Node.js and Yarn 1.x. There is no database server to install: Hunchbench keeps your data in one SQLite file in your app data folder, created on first start.
 
@@ -33,7 +70,7 @@ You need Node.js and Yarn 1.x. There is no database server to install: Hunchbenc
    yarn dev
    ```
 
-Development uses the same database as the desktop app, so run `yarn db:backup` in `server/` before trying a branch. See [Database](server/README.md#database-development) for backups, migrations and moving data from the old Postgres setup. The dashboard's analytics providers need extra settings; see [Analytics](server/README.md#analytics-dashboard-and-evidence). To connect Claude, see [MCP Server](server/README.md#mcp-server).
+Development uses the same database as the desktop app, so run `yarn db:backup` in `server/` before trying a branch. See [Database](server/README.md#database-development) for backups, migrations and moving data from the old Postgres setup. The dashboard's analytics providers need extra settings; see [Analytics](server/README.md#analytics-dashboard-and-evidence). To connect Claude, see [MCP Server](server/README.md#mcp-server). To work on the desktop app itself, see [desktop/README.md](desktop/README.md).
 
 ## Contributing
 

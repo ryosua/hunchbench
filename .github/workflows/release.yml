@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'yarn'
+          cache-dependency-path: |
+            yarn.lock
+            server/yarn.lock
+            desktop/yarn.lock
+
+      - name: Check the tag matches the app version
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag $GITHUB_REF_NAME does not match the version $version in package.json"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: |
+          yarn install --frozen-lockfile
+          yarn --cwd server install --frozen-lockfile
+          yarn --cwd desktop install --frozen-lockfile
+
+      - name: Build and attach the installer to a draft release
+        run: yarn desktop:build --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
