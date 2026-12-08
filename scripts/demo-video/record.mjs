@@ -52,6 +52,9 @@ const captureLanding = async (browser) => {
   const dir = path.join(OUT, 'landing')
   fs.mkdirSync(dir, { recursive: true })
   const ctx = await browser.newContext({ viewport: VIEWPORT, colorScheme: 'dark' })
+  await ctx.route(/^https:\/\/i\.ytimg\.com\/vi(_webp)?\//, (route) =>
+    route.fulfill({ path: path.join(OUT, 'hunchbench-thumbnail.jpg'), contentType: 'image/jpeg' })
+  )
   const page = await ctx.newPage()
   await page.goto(LANDING_URL, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1500)
