@@ -20,7 +20,7 @@ Only the macOS build is tested by hand. The Windows and Linux builds are provide
 
 The app isn't code signed yet, so your computer warns you the first time you open it:
 
-- **macOS:** drag Hunchbench from the `.dmg` into Applications, then right click it in Applications, choose **Open**, and choose **Open** again. If macOS only offers to move it to the Trash, open **System Settings → Privacy & Security** and click **Open Anyway**.
+- **macOS:** drag Hunchbench from the `.dmg` into Applications and open it once. When macOS says it can't check it for malware, click **Done**. Then open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to Hunchbench and confirm. You only do this once per version.
 - **Windows:** when SmartScreen says it protected your PC, click **More info**, then **Run anyway**.
 - **Linux:** make the AppImage executable (`chmod +x Hunchbench-*.AppImage`) and run it.
 
