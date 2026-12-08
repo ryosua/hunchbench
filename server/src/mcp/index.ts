@@ -4,6 +4,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 
 import { canvasTools, canvasToolsByName } from './tools.js'
 import { createHttpExecutor, type GraphQLExecutor } from './executor.js'
+import { createDatabaseExecutor } from './local.js'
 
 const executorFromEnvironment = async (): Promise<{
   executor: GraphQLExecutor
@@ -15,7 +16,6 @@ const executorFromEnvironment = async (): Promise<{
       description: process.env.GRAPHQL_URL,
     }
   }
-  const { createDatabaseExecutor } = await import('./local.js')
   return createDatabaseExecutor()
 }
 

@@ -1,23 +1,39 @@
-import { app, BrowserWindow, dialog, session, shell } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  session,
+  shell,
+  type IpcMainInvokeEvent,
+} from 'electron'
 import { randomBytes } from 'node:crypto'
 import path from 'node:path'
+import { backUpDatabase, restoreFromBackup } from './backups'
+import { claudeDesktopStatus, connectClaudeDesktop, offerToFixClaudeEntry } from './claude'
+import { buildMenu, configureAboutPanel } from './menu'
 import { databaseFile, dataDir, serverEntry, webDir } from './paths'
 import { startServer, stopServer, type RunningServer } from './serverProcess'
 
 const TOKEN_HEADER = 'x-hunchbench-token'
+const devUrl = process.env.HUNCHBENCH_DEV_URL
 
 let server: RunningServer | undefined
+let mainWindow: BrowserWindow | undefined
+let origin: string | undefined
 
-const sendTokenWithApiRequests = (origin: string, token: string) =>
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
+const sendTokenWithApiRequests = (apiOrigin: string, token: string) =>
   session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) =>
     callback({
-      requestHeaders: details.url.startsWith(`${origin}/graphql`)
+      requestHeaders: details.url.startsWith(`${apiOrigin}/graphql`)
         ? { ...details.requestHeaders, [TOKEN_HEADER]: token }
         : details.requestHeaders,
     })
   )
 
-const createWindow = (origin: string) => {
+const createWindow = (appOrigin: string) => {
   const window = new BrowserWindow({
     width: 1400,
     height: 900,
@@ -34,35 +50,115 @@ const createWindow = (origin: string) => {
     return { action: 'deny' }
   })
   window.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(origin)) {
+    if (!url.startsWith(appOrigin)) {
       event.preventDefault()
       shell.openExternal(url)
     }
   })
-  window.loadURL(`${origin}/`)
+  window.on('closed', () => {
+    mainWindow = undefined
+  })
+  window.loadURL(`${appOrigin}/`)
   return window
 }
 
-const start = async () => {
-  try {
-    const apiToken = randomBytes(32).toString('hex')
-    server = await startServer(serverEntry(), {
-      PORT: '0',
-      HOST: '127.0.0.1',
-      HUNCHBENCH_DB: databaseFile(),
-      HUNCHBENCH_STATIC_DIR: webDir(),
-      HUNCHBENCH_API_TOKEN: apiToken,
-    })
-    const origin = `http://127.0.0.1:${server.port}`
-    sendTokenWithApiRequests(origin, apiToken)
-    createWindow(origin)
-  } catch (error) {
-    dialog.showErrorBox(
-      'Hunchbench could not start',
-      error instanceof Error ? error.message : String(error)
-    )
-    app.quit()
+const stopRunningServer = async () => {
+  const running = server
+  server = undefined
+  if (running) {
+    await stopServer(running)
   }
+}
+
+const relaunch = () => {
+  app.relaunch()
+  app.exit(0)
+}
+
+const restore = async () => {
+  const restored = await restoreFromBackup({ server, window: mainWindow, stop: stopRunningServer })
+  if (restored) {
+    relaunch()
+  }
+  return restored
+}
+
+const runFromMenu = (action: () => Promise<unknown>) => () => {
+  action().catch((error) => dialog.showErrorBox('Hunchbench', messageOf(error)))
+}
+
+const fromAppWindow =
+  <Result>(handler: () => Result | Promise<Result>) =>
+  (event: IpcMainInvokeEvent) => {
+    if (!origin || !event.senderFrame?.url.startsWith(origin)) {
+      throw new Error('Not allowed')
+    }
+    return handler()
+  }
+
+const registerIpc = () => {
+  ipcMain.handle('claude:status', fromAppWindow(claudeDesktopStatus))
+  ipcMain.handle('claude:connect', fromAppWindow(connectClaudeDesktop))
+  ipcMain.handle(
+    'db:backup',
+    fromAppWindow(() => backUpDatabase(server, mainWindow))
+  )
+  ipcMain.handle('db:restore', fromAppWindow(restore))
+}
+
+const startApp = async () => {
+  if (devUrl) {
+    return devUrl
+  }
+  const apiToken = randomBytes(32).toString('hex')
+  server = await startServer(serverEntry(), {
+    PORT: '0',
+    HOST: '127.0.0.1',
+    HUNCHBENCH_DB: databaseFile(),
+    HUNCHBENCH_STATIC_DIR: webDir(),
+    HUNCHBENCH_API_TOKEN: apiToken,
+  })
+  const serverOrigin = `http://127.0.0.1:${server.port}`
+  sendTokenWithApiRequests(serverOrigin, apiToken)
+  return serverOrigin
+}
+
+const handleStartFailure = async (error: unknown) => {
+  const { response } = await dialog.showMessageBox({
+    type: 'error',
+    buttons: ['Quit', 'Restore from Backup…'],
+    defaultId: 0,
+    cancelId: 0,
+    message: 'Hunchbench could not start',
+    detail: messageOf(error),
+  })
+  if (response === 1 && (await restore().catch(() => false))) {
+    return
+  }
+  app.quit()
+}
+
+const start = async () => {
+  configureAboutPanel()
+  buildMenu({
+    backUp: runFromMenu(() => backUpDatabase(server, mainWindow)),
+    restore: runFromMenu(restore),
+    openSettings: () => {
+      if (mainWindow && origin) {
+        mainWindow.loadURL(`${origin}/settings`)
+      }
+    },
+    showDataFolder: runFromMenu(() => shell.openPath(path.dirname(databaseFile()))),
+  })
+  registerIpc()
+  try {
+    origin = await startApp()
+  } catch (error) {
+    await handleStartFailure(error)
+    return
+  }
+  mainWindow = createWindow(origin)
+  await offerToFixClaudeEntry().catch(() => undefined)
 }
 
 app.setPath('sessionData', path.join(dataDir(), 'Electron'))
@@ -70,6 +166,13 @@ app.setPath('sessionData', path.join(dataDir(), 'Electron'))
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.focus()
+    }
+  })
+
   app.whenReady().then(start)
 
   app.on('window-all-closed', () => app.quit())
@@ -77,9 +180,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('will-quit', (event) => {
     if (server) {
       event.preventDefault()
-      const running = server
-      server = undefined
-      stopServer(running).finally(() => app.quit())
+      stopRunningServer().finally(() => app.quit())
     }
   })
 }

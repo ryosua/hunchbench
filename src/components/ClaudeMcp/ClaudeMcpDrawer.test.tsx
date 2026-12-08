@@ -8,7 +8,7 @@ describe('ClaudeMcpDrawer', () => {
     render(<ClaudeMcpDrawer open onClose={vi.fn()} />)
 
     expect(screen.getByRole('heading', { name: 'Use with Claude (MCP)' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '1. Install it' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1. Connect Claude Desktop' })).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 

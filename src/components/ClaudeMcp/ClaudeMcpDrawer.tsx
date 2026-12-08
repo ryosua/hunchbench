@@ -4,11 +4,6 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import McpInstructions from './McpInstructions'
 import { tint } from 'theme/tokens'
 
-const apiUrl = new URL(
-  import.meta.env.VITE_API_URL || '/graphql',
-  window.location.origin
-).toString()
-
 type ClaudeMcpDrawerProps = {
   open: boolean
   onClose: () => void
@@ -46,7 +41,7 @@ const ClaudeMcpDrawer = ({ open, onClose, ideaName }: ClaudeMcpDrawerProps) => (
         </IconButton>
       </Box>
       <Box sx={{ flex: 1, overflowY: 'auto', p: 2, pt: 0.5 }}>
-        <McpInstructions graphqlUrl={apiUrl} ideaName={ideaName} />
+        <McpInstructions ideaName={ideaName} />
       </Box>
     </Box>
   </Drawer>

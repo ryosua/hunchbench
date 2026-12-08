@@ -4,6 +4,7 @@ import { createApp, GRAPHQL_PATH } from './app.js'
 import { databasePath } from './config.js'
 import { prisma } from './db.js'
 import { prepareDatabase } from './db/prepare.js'
+import { registerParentCommands } from './parentCommands.js'
 import { parentPort } from './parentPort.js'
 
 const resolvePort = () => {
@@ -45,6 +46,7 @@ const startServer = async () => {
 
   const address = httpServer.address()
   const port = typeof address === 'object' && address ? address.port : resolvePort()
+  registerParentCommands(file)
   parentPort?.postMessage({ type: 'ready', port })
   console.log(`🚀 Server ready at: http://${host}:${port}${GRAPHQL_PATH}`)
 }

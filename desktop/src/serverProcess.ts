@@ -34,6 +34,26 @@ export const startServer = (entry: string, env: Record<string, string>) =>
     })
   })
 
+let nextRequestId = 1
+
+export const backupThroughServer = (server: RunningServer, destination: string) =>
+  new Promise<void>((resolve, reject) => {
+    const id = nextRequestId++
+    const onMessage = (message: ServerMessage) => {
+      if (message.type !== 'reply' || message.id !== id) {
+        return
+      }
+      server.child.off('message', onMessage)
+      if (message.ok) {
+        resolve()
+      } else {
+        reject(new Error(message.message ?? 'The backup failed'))
+      }
+    }
+    server.child.on('message', onMessage)
+    server.child.postMessage({ type: 'backup', id, path: destination })
+  })
+
 export const stopServer = (server: RunningServer) =>
   new Promise<void>((resolve) => {
     server.child.once('exit', () => resolve())

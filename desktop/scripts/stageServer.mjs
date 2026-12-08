@@ -11,6 +11,7 @@ import {
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
+import { smokeTestMcp } from './smokeTest.mjs'
 
 const desktopDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const rootDir = path.resolve(desktopDir, '..')
@@ -80,5 +81,7 @@ execFileSync('yarn', ['install', '--production', '--no-lockfile', '--non-interac
   stdio: 'inherit',
   shell: process.platform === 'win32',
 })
+
+await smokeTestMcp(path.join(outDir, 'mcp.js'))
 
 console.log(`Staged the server in ${outDir}`)

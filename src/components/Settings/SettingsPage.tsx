@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
-import { Box, Button, Paper, Typography } from '@mui/material'
+import { Box, Button, Paper, Stack, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ColorModeToggle from '../ColorModeToggle'
 import NavBar from '../NavBar'
+import { desktopBridge } from '../../desktop/bridge'
+import DatabaseSettings from './DatabaseSettings'
 import GoogleServiceAccountSettings from './GoogleServiceAccountSettings'
 
 const SettingsPage = () => (
@@ -25,9 +27,16 @@ const SettingsPage = () => (
       <Typography variant="h5" component="h1" sx={{ mb: 3 }}>
         Settings
       </Typography>
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <GoogleServiceAccountSettings />
-      </Paper>
+      <Stack spacing={2}>
+        <Paper variant="outlined" sx={{ p: 3 }}>
+          <GoogleServiceAccountSettings />
+        </Paper>
+        {desktopBridge() && (
+          <Paper variant="outlined" sx={{ p: 3 }}>
+            <DatabaseSettings />
+          </Paper>
+        )}
+      </Stack>
     </Box>
   </>
 )
