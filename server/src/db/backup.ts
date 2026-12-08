@@ -17,7 +17,12 @@ export const backupFileName = (date: Date = new Date(), label?: string) =>
 export const backupDatabaseTo = async (client: Client, destination: string) => {
   mkdirSync(path.dirname(destination), { recursive: true })
   rmSync(destination, { force: true })
-  await client.execute({ sql: 'VACUUM INTO ?', args: [destination] })
+  try {
+    await client.execute({ sql: 'VACUUM INTO ?', args: [destination] })
+  } catch (error) {
+    rmSync(destination, { force: true })
+    throw error
+  }
   return destination
 }
 

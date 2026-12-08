@@ -34,6 +34,27 @@ export class DatabaseVersionError extends Error {
   }
 }
 
+export class DatabaseDamagedError extends Error {
+  constructor(details: string) {
+    super(
+      `Your Hunchbench database is damaged (${details}). Restore it from a backup in the backups folder next to it.`
+    )
+    this.name = 'DatabaseDamagedError'
+  }
+}
+
+const describeError = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
+const checkIntegrity = async (client: Client) => {
+  const problems = await client.execute('PRAGMA integrity_check(3)').catch((error: unknown) => {
+    throw new DatabaseDamagedError(describeError(error))
+  })
+  const messages = problems.rows.map((row) => String(row[0]))
+  if (messages.join() !== 'ok') {
+    throw new DatabaseDamagedError(messages.join('; '))
+  }
+}
+
 const MIGRATIONS_TABLE = `CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
     "id"                    TEXT PRIMARY KEY NOT NULL,
     "checksum"              TEXT NOT NULL,
@@ -163,6 +184,7 @@ export const migrateDatabase = async ({
   const client = openDatabase(file)
   try {
     await client.execute('PRAGMA journal_mode=WAL')
+    await checkIntegrity(client)
     const plan = planMigrations(await readApplied(client), migrations)
     const problem = describePlanProblem(plan)
     if (problem) {

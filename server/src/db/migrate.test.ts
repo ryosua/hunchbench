@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  DatabaseDamagedError,
   DatabaseVersionError,
   checksumOf,
   migrateDatabase,
@@ -138,6 +139,23 @@ describe('migrateDatabase', () => {
     await expect(migrateDatabase({ file, migrations: [parents], backupDir })).rejects.toThrow(
       DatabaseVersionError
     )
+  })
+
+  it('refuses a damaged database before changing it', async () => {
+    await migrateDatabase({ file, migrations: [parents], backupDir })
+    await query(`INSERT INTO "Parent" ("id", "name") VALUES ('1', 'a'), ('2', 'b')`)
+    await query('CREATE INDEX "Parent_name_idx" ON "Parent" ("name")')
+    const client = openDatabase(file)
+    await client.execute('PRAGMA writable_schema=ON')
+    await client.execute(
+      `UPDATE sqlite_master SET sql = 'CREATE INDEX "Parent_name_idx" ON "Parent" ("id")' WHERE name = 'Parent_name_idx'`
+    )
+    client.close()
+
+    await expect(
+      migrateDatabase({ file, migrations: [parents, redefineParent], backupDir })
+    ).rejects.toThrow(DatabaseDamagedError)
+    expect((await query('SELECT count(*) AS applied FROM "_prisma_migrations"'))[0].applied).toBe(1)
   })
 
   it('rolls back a migration that fails and does not record it', async () => {
