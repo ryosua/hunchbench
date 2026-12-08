@@ -5,5 +5,6 @@ canvas|The Lean Canvas holds every assumption, colored by the evidence behind it
 cards|Every risky assumption gets a test card, with a hypothesis, a method, and success criteria. Track them on a board, from defined, through testing, to validated or invalidated.
 evidence|Attach analytics evidence to a test, and Hunchbench checks the numbers against your success criteria, projects where you'll land by the due date, and suggests a verdict.
 dashboard|The dashboard brings it all together: key metrics, active tests with their verdicts, and charts from Google Analytics, Search Console, and Sender.net, all in one place.
-claude|And with the built-in MCP server, Claude can read your canvas, draft test cards, and set up tracking for you, right from a conversation.
+claude|And Claude can work on your ideas too. Connect Claude Desktop in one click, and Claude can read your canvas, draft test cards, and set up tracking for you, right from a conversation.
+download|Hunchbench is a free desktop app for Mac, Windows, and Linux, and your data stays on your computer. Download it at hunchbench.com.
 outro|Hunchbench. Stop guessing. Put your hunches on the bench.

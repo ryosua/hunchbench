@@ -7,7 +7,7 @@ export const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const OUT = path.join(HERE, 'out')
 export const VOICE_DIR = path.join(OUT, 'voice')
 export const VIDEO_DIR = path.join(OUT, 'video')
-export const API_URL = `http://localhost:${process.env.API_PORT ?? 4100}/`
+export const API_URL = `http://localhost:${process.env.API_PORT ?? 4100}/graphql`
 export const WEB_URL = `http://localhost:${process.env.WEB_PORT ?? 5287}`
 
 export const readJson = (file) => JSON.parse(fs.readFileSync(path.join(OUT, file), 'utf8'))
