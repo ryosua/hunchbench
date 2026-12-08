@@ -27,16 +27,22 @@ export const smokeTestMcp = (mcpScript) =>
     })
     let output = ''
     let errors = ''
+    let result
     const timer = setTimeout(
       () => finish(new Error('The MCP server did not answer in time')),
       30000
     )
-    const finish = (error) => {
+    const cleanUp = () => {
       clearTimeout(timer)
-      child.kill()
-      rmSync(dir, { recursive: true, force: true })
-      if (error) reject(new Error(`${error.message}\n${errors}`))
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+      if (result.error) reject(new Error(`${result.error.message}\n${errors}`))
       else resolve()
+    }
+    const finish = (error) => {
+      if (result) return
+      result = { error }
+      if (child.exitCode !== null || child.signalCode !== null) cleanUp()
+      else child.kill()
     }
     child.stdout.on('data', (chunk) => {
       output += chunk
@@ -56,6 +62,9 @@ export const smokeTestMcp = (mcpScript) =>
     child.stderr.on('data', (chunk) => {
       errors += chunk
     })
-    child.on('exit', (code) => finish(new Error(`The MCP server exited with code ${code}`)))
+    child.on('exit', (code) => {
+      finish(new Error(`The MCP server exited with code ${code}`))
+      cleanUp()
+    })
     child.stdin.write(messages.map((message) => JSON.stringify(message)).join('\n') + '\n')
   })
