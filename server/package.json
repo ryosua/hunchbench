@@ -4,7 +4,7 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-    "build": "prisma generate && tsc && yarn build:seed",
+    "build": "prisma generate && tsc && yarn build:assets && yarn build:seed",
     "build:seed": "tsc prisma/seed.ts --ignoreConfig --outDir dist/prisma --resolveJsonModule --module commonjs --types node --skipLibCheck && node -e \"require('fs').renameSync('dist/prisma/seed.js', 'dist/prisma/seed.cjs', (err) => { if (err && err.code !== 'ENOENT') throw err; });\"",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "predev": "prisma generate",
@@ -19,7 +19,9 @@
     "db:up": "docker compose up -d",
     "prisma:generate": "prisma generate",
     "db:backup": "./scripts/db-backup.sh",
-    "db:restore": "./scripts/db-restore.sh"
+    "db:restore": "./scripts/db-restore.sh",
+    "build:assets": "node -e \"require('fs').copyFileSync('src/schema.graphql', 'dist/schema.graphql')\"",
+    "type:check": "prisma generate && tsc --noEmit"
   },
   "keywords": [],
   "author": "",

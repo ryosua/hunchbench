@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 import { keyMetricResolvers } from './analytics/keyMetricResolvers.js'
 import { analyticsResolvers } from './analytics/resolvers.js'
 import { fivePmResolvers } from './fivePmResolvers.js'
+import { parentPort } from './parentPort.js'
 import { resolvers } from './resolvers.js'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -49,14 +50,22 @@ async function startServer() {
   app.use(express.json({ limit: '2mb' }))
   app.use('/', expressMiddleware(server))
 
+  const host = process.env.HOST ?? 'localhost'
   await new Promise<void>((resolve, reject) => {
-    httpServer.listen(port, resolve).on('error', reject)
+    httpServer.listen(port, host, resolve).on('error', reject)
   })
 
-  console.log(`🚀 Server ready at: http://localhost:${port}/`)
+  const address = httpServer.address()
+  const listeningPort = typeof address === 'object' && address ? address.port : port
+  parentPort?.postMessage({ type: 'ready', port: listeningPort })
+  console.log(`🚀 Server ready at: http://${host}:${listeningPort}/`)
 }
 
 startServer().catch((error) => {
   console.error('Failed to start server:', error)
+  parentPort?.postMessage({
+    type: 'error',
+    message: error instanceof Error ? error.message : String(error),
+  })
   process.exit(1)
 })

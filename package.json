@@ -13,8 +13,9 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:ci": "vitest run",
-    "type:check": "tsc -b --noEmit",
-    "check-all": "yarn type:check && yarn format:check && yarn lint && yarn test:ci"
+    "type:check": "tsc -b --noEmit && yarn --cwd server type:check && yarn --cwd desktop type:check",
+    "check-all": "yarn type:check && yarn format:check && yarn lint && yarn test:ci",
+    "desktop:build": "yarn build && yarn --cwd server build && yarn --cwd desktop build"
   },
   "dependencies": {
     "@apollo/client": "^4.3.8",

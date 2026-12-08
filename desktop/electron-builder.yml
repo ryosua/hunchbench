@@ -1,0 +1,26 @@
+appId: com.hunchbench.app
+productName: Hunchbench
+directories:
+  output: dist
+afterPack: scripts/afterPack.cjs
+files:
+  - build/main/**
+  - package.json
+extraResources:
+  - from: build/server
+    to: server
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  identity: null
+win:
+  target: nsis
+nsis:
+  oneClick: true
+  perMachine: false
+linux:
+  target: AppImage
+  category: Office
+publish:
+  provider: github
+  releaseType: draft
