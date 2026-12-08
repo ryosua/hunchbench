@@ -1,0 +1,9 @@
+intro|This is Hunchbench, a workbench for startup ideas. Instead of building first and hoping, you turn a hunch into assumptions, test them, and let the evidence decide.
+ideas|Each idea gets its own workspace. Today, we're validating Crewshift, a shift-swap app for restaurant staff.
+validation|Start with the 2-Hour Validation. The 5 PM framework walks you through the problem, the purchaser, pricing, the market, and product–founder fit, before you write any code. Answer the last question, save, and send the key answers straight to your canvas.
+canvas|The Lean Canvas holds every assumption, colored by the evidence behind it. Green is supported, orange is mixed, and red is contradicted. Open an assumption to record facts, with sources, that back it up or refute it. Key metrics can even pull live numbers from your analytics.
+cards|Every risky assumption gets a test card, with a hypothesis, a method, and success criteria. Track them on a board, from defined, through testing, to validated or invalidated.
+evidence|Attach analytics evidence to a test, and Hunchbench checks the numbers against your success criteria, projects where you'll land by the due date, and suggests a verdict.
+dashboard|The dashboard brings it all together: key metrics, active tests with their verdicts, and charts from Google Analytics, Search Console, and Sender.net, all in one place.
+claude|And with the built-in MCP server, Claude can read your canvas, draft test cards, and set up tracking for you, right from a conversation.
+outro|Hunchbench. Stop guessing. Put your hunches on the bench.

@@ -1,0 +1,32 @@
+name: PR Verification
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22' # Or specify the version used in your project
+          cache: 'yarn'
+          cache-dependency-path: |
+            yarn.lock
+            server/yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Install server dependencies
+        run: yarn --cwd server install --frozen-lockfile
+
+      - name: Run checks
+        run: yarn check-all
