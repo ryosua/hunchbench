@@ -19,3 +19,7 @@ export const databaseFile = () => process.env.HUNCHBENCH_DB ?? path.join(dataDir
 export const backupsDir = () => path.join(path.dirname(databaseFile()), 'backups')
 
 export const webDir = () => path.join(serverDir(), 'web')
+
+export const windowIcon = () => path.join(app.getAppPath(), 'icons', 'icon.png')
+
+export const devDockIcon = () => path.join(app.getAppPath(), 'icons', 'icon-mac.png')

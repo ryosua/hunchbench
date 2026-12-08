@@ -5,6 +5,7 @@ directories:
 afterPack: scripts/afterPack.cjs
 files:
   - build/main/**
+  - icons/icon.png
   - package.json
 extraResources:
   - from: build/server
@@ -12,15 +13,18 @@ extraResources:
 mac:
   target: dmg
   category: public.app-category.productivity
+  icon: icons/icon-mac.png
   identity: null
 win:
   target: nsis
+  icon: icons/icon.png
 nsis:
   oneClick: true
   perMachine: false
 linux:
   target: AppImage
   category: Office
+  icon: icons/icon.png
 publish:
   provider: github
   owner: ryosua

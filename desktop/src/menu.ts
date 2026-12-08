@@ -1,4 +1,5 @@
 import { app, dialog, Menu, shell, type MenuItemConstructorOptions } from 'electron'
+import { windowIcon } from './paths'
 
 export type MenuActions = {
   backUp: () => void
@@ -18,6 +19,7 @@ export const showAbout = () => {
   dialog.showMessageBox({
     type: 'info',
     title: 'About Hunchbench',
+    icon: windowIcon(),
     message: `Hunchbench ${app.getVersion()}`,
     detail: `A workbench for startup ideas.\n\nElectron ${process.versions.electron}\nMIT License\n${WEBSITE}`,
   })

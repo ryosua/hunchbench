@@ -14,7 +14,8 @@
     "build": "yarn build:main && yarn stage && yarn dist",
     "start": "yarn build:main && electron .",
     "type:check": "tsc --noEmit",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "icons": "electron scripts/renderIcons.cjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

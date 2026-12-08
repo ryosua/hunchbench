@@ -12,7 +12,7 @@ import path from 'node:path'
 import { backUpDatabase, restoreFromBackup } from './backups'
 import { claudeDesktopStatus, connectClaudeDesktop, offerToFixClaudeEntry } from './claude'
 import { buildMenu, configureAboutPanel } from './menu'
-import { databaseFile, dataDir, serverEntry, webDir } from './paths'
+import { databaseFile, dataDir, devDockIcon, serverEntry, webDir, windowIcon } from './paths'
 import { startServer, stopServer, type RunningServer } from './serverProcess'
 
 const TOKEN_HEADER = 'x-hunchbench-token'
@@ -38,6 +38,7 @@ const createWindow = (appOrigin: string) => {
     width: 1400,
     height: 900,
     title: 'Hunchbench',
+    icon: process.platform === 'linux' ? windowIcon() : undefined,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -139,6 +140,7 @@ const handleStartFailure = async (error: unknown) => {
 }
 
 const start = async () => {
+  if (!app.isPackaged) app.dock?.setIcon(devDockIcon())
   configureAboutPanel()
   buildMenu({
     backUp: runFromMenu(() => backUpDatabase(server, mainWindow)),

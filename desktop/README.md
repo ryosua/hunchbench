@@ -40,6 +40,13 @@ native libSQL binding and the Google Analytics client), checks that the bundled 
 tool call, then runs electron-builder. Pass electron-builder flags after `--`, for example
 `yarn --cwd desktop dist --dir` for an unpacked app.
 
+## App icon
+
+The icon is the logo from the web app's favicon (`public/favicon.svg`). `icons/icon.svg` is the
+full-bleed version used on Windows and Linux, and `icons/icon-mac.svg` adds the margin and shadow
+macOS icons have. After changing either SVG, run `yarn --cwd desktop icons` to render the 1024px
+PNGs that electron-builder turns into `.icns` and `.ico` files, and commit them.
+
 There is only one Hunchbench app: installing a build you made replaces the installed one and opens
 the same database, so back up first. To go back, reinstall the latest release. To try an upgrade,
 install the last release, add some data, then install your build over it.
