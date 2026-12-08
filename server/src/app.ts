@@ -3,7 +3,7 @@ import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/dis
 import { expressMiddleware } from '@as-integrations/express5'
 import express, { type RequestHandler } from 'express'
 import { timingSafeEqual } from 'node:crypto'
-import { resolvers, typeDefs } from './schema.js'
+import { buildSchema } from './schema.js'
 
 export const GRAPHQL_PATH = '/graphql'
 export const TOKEN_HEADER = 'x-hunchbench-token'
@@ -42,8 +42,7 @@ const serveApp = (staticDir: string): RequestHandler[] => [
 
 export const createApp = async ({ staticDir, apiToken }: AppOptions = {}) => {
   const server = new ApolloServer({
-    typeDefs,
-    resolvers,
+    schema: buildSchema(),
     plugins: staticDir ? [ApolloServerPluginLandingPageDisabled()] : [],
   })
   await server.start()

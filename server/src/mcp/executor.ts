@@ -1,3 +1,5 @@
+import { graphql, type GraphQLSchema } from 'graphql'
+
 export type GraphQLExecutor = (
   query: string,
   variables?: Record<string, unknown>
@@ -41,4 +43,18 @@ export const createHttpExecutor =
     }
 
     return body.data
+  }
+
+export const createLocalExecutor =
+  (schema: GraphQLSchema): GraphQLExecutor =>
+  async (query, variables) => {
+    const result = await graphql({ schema, source: query, variableValues: variables ?? {} })
+
+    if (result.errors?.length) {
+      throw new GraphQLExecutionError(result.errors.map((error) => error.message).join('; '), [
+        ...result.errors,
+      ])
+    }
+
+    return result.data
   }

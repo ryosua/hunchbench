@@ -1,3 +1,4 @@
+import { makeExecutableSchema } from '@graphql-tools/schema'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,3 +21,5 @@ export const resolvers = [
   fivePmResolvers,
   settingsResolvers,
 ]
+
+export const buildSchema = () => makeExecutableSchema({ typeDefs, resolvers })

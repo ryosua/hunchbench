@@ -70,9 +70,17 @@ used the app for a while.
 # MCP Server
 
 The MCP server exposes your ideas and their lean canvases to an MCP client such as Claude Desktop
-through a tool catalog (`src/mcp/tools.ts`). The tools go through the GraphQL resolvers, so they stay
-the single source of truth for business logic. The server makes no inference calls of its own — the
-client supplies the model.
+through a tool catalog (`src/mcp/tools.ts`). The tools run GraphQL operations against the same
+schema and resolvers as the API, so the resolvers stay the single source of truth for business
+logic. The server makes no inference calls of its own — the client supplies the model.
+
+By default the tools run those operations in process (`createLocalExecutor`) against the SQLite
+file named by `HUNCHBENCH_DB` (or the app database), so they work while the API and the desktop app
+are closed. On startup the MCP server applies pending migrations like the API does, and before each
+tool call it checks that the database hasn't been migrated by a newer version; if it has, the tool
+returns an error asking you to restart Claude. Set `GRAPHQL_URL` instead (for example
+`http://localhost:4000/graphql`) to send the tools through a running API over HTTP, which is handy
+for watching resolver logs.
 
 The tools can create, update and delete assumptions, test cards and notes. They cannot delete an
 idea — `deleteIdea` is deliberately left out of the catalog.
@@ -84,7 +92,7 @@ branch's MCP changes, point the same `hunchbench` entry at your build, then back
 
 ```bash
 yarn build
-yarn mcp:use-dev                              # runs dist/mcp/index.js with this Node
+yarn mcp:use-dev                              # runs dist/mcp/index.js with this Node, same database
 # restart Claude Desktop and try the tools
 yarn mcp:use-app                              # points it back at the installed app
 ```
