@@ -1,9 +1,9 @@
 import { dialog, type BrowserWindow } from 'electron'
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
-import { backupFileName, isSqliteFile, restoreDatabase } from '../../server/src/db/backup'
+import { backupFileName, isSqliteFile, replaceDatabaseFile } from '../../server/src/db/backup'
 import { backupsDir, databaseFile } from './paths'
-import { backupThroughServer, type RunningServer } from './serverProcess'
+import { backupThroughServer, restoreThroughServer, type RunningServer } from './serverProcess'
 
 const BACKUP_FILTERS = [{ name: 'Hunchbench backup', extensions: ['db'] }]
 
@@ -50,7 +50,7 @@ const confirmRestore = async (file: string, window?: BrowserWindow) => {
     defaultId: 1,
     cancelId: 1,
     message: 'Replace your Hunchbench data with this backup?',
-    detail: `${path.basename(file)}\n\nA copy of your current data is saved in the backups folder first. Hunchbench restarts afterwards. If Claude Desktop is using Hunchbench, restart it too.`,
+    detail: `${path.basename(file)}\n\nA copy of your current data is saved in the backups folder first. Hunchbench restarts afterwards.`,
   }
   const { response } = window
     ? await dialog.showMessageBox(window, options)
@@ -90,7 +90,11 @@ export const restoreFromBackup = async ({
     return false
   }
   await saveCurrentData(server)
+  if (server) {
+    await restoreThroughServer(server, file)
+    return true
+  }
   await stop()
-  restoreDatabase(file, databaseFile())
+  replaceDatabaseFile(file, databaseFile())
   return true
 }

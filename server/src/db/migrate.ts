@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { databaseUrl } from '../config.js'
+import { BUSY_TIMEOUT_MS, databaseUrl } from '../config.js'
 import { backupDatabase } from './backup.js'
 
 export type MigrationFile = { name: string; sql: string; checksum: string }
@@ -101,7 +101,7 @@ export const describePlanProblem = (plan: MigrationPlan) => {
 }
 
 export const openDatabase = (file: string) =>
-  createClient({ url: databaseUrl(file), concurrency: 1 })
+  createClient({ url: databaseUrl(file), concurrency: 1, timeout: BUSY_TIMEOUT_MS })
 
 const readApplied = async (client: Client): Promise<AppliedMigration[]> => {
   await client.execute(MIGRATIONS_TABLE)

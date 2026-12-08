@@ -1,8 +1,8 @@
 import { PrismaLibSql } from '@prisma/adapter-libsql'
-import { databaseUrl } from '../config.js'
+import { BUSY_TIMEOUT_MS, databaseUrl } from '../config.js'
 import { PrismaClient } from '../generated/prisma/client.js'
 
-export const BUSY_TIMEOUT_MS = 5000
+export { BUSY_TIMEOUT_MS }
 
 export const createPrismaClient = (file: string) =>
   new PrismaClient({

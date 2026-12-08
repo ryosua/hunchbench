@@ -36,7 +36,7 @@ export const startServer = (entry: string, env: Record<string, string>) =>
 
 let nextRequestId = 1
 
-export const backupThroughServer = (server: RunningServer, destination: string) =>
+const askServer = (server: RunningServer, type: 'backup' | 'restore', file: string) =>
   new Promise<void>((resolve, reject) => {
     const id = nextRequestId++
     const onMessage = (message: ServerMessage) => {
@@ -47,12 +47,18 @@ export const backupThroughServer = (server: RunningServer, destination: string) 
       if (message.ok) {
         resolve()
       } else {
-        reject(new Error(message.message ?? 'The backup failed'))
+        reject(new Error(message.message ?? `The ${type} failed`))
       }
     }
     server.child.on('message', onMessage)
-    server.child.postMessage({ type: 'backup', id, path: destination })
+    server.child.postMessage({ type, id, path: file })
   })
+
+export const backupThroughServer = (server: RunningServer, destination: string) =>
+  askServer(server, 'backup', destination)
+
+export const restoreThroughServer = (server: RunningServer, backupFile: string) =>
+  askServer(server, 'restore', backupFile)
 
 export const stopServer = (server: RunningServer) =>
   new Promise<void>((resolve) => {

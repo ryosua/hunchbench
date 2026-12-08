@@ -33,7 +33,12 @@ const restore = async (source: string | undefined) => {
     throw new Error(`Backup file not found: ${backupFile}`)
   }
   await backup('before-restore')
-  restoreDatabase(backupFile, file)
+  const client = openDatabase(file)
+  try {
+    await restoreDatabase(client, backupFile)
+  } finally {
+    client.close()
+  }
   console.log(`Restored ${file} from ${backupFile}`)
 }
 

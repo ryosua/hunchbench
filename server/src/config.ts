@@ -52,4 +52,6 @@ export const dataDir = (env: Env = process.env) => path.dirname(databasePath(env
 
 export const backupsDir = (env: Env = process.env) => path.join(dataDir(env), 'backups')
 
+export const BUSY_TIMEOUT_MS = 5000
+
 export const databaseUrl = (file: string) => `file:${file}`
