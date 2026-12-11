@@ -1,6 +1,6 @@
 # Agent Guide
 
-- Key docs: coding standards in `docs/styleguide.md`, unit test guidance in `docs/Testing.md` (co-locate `.test.tsx` files, Vitest + Testing Library + `userEvent`, prefer accessible queries over test IDs, use `MockedProvider` for GraphQL).
+- Key docs: coding standards in `docs/styleguide.md`, unit test guidance in `docs/Testing.md` (co-locate `.test.tsx` files, Vitest + Testing Library + `userEvent`, prefer accessible queries over test IDs, use `MockedProvider` for GraphQL). Releases: `docs/Releasing.md`.
 - Tooling: Yarn 1.x only (do not create a `package-lock.json`). Install deps with `yarn`. Common scripts: `yarn dev`, `yarn build`, `yarn format`, `yarn lint`, `yarn test:ci`, `yarn type:check`, `yarn check-all`.
 - Required pre-commit checks: run `yarn format` and `yarn check-all` before handing off work. For a single test file, `yarn test:ci path/to/file.test.tsx`.
 - Style highlights (see `docs/styleguide.md`): no code comments, use Prettier (`yarn format`), prefer `type` over `interface`, components as arrow functions (`const Component = () => ( ... ); export default Component;`), do not import React explicitly, avoid `React.FC`, and never make the user refresh to see new data (every mutation refetches or updates the cache; `useLiveData` picks up MCP changes).
