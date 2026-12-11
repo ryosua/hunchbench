@@ -14,6 +14,7 @@ const CONNECTION_FIELDS = `
     hasSecret
     lastCheckedAt
     lastError
+    lastErrorKind
     widgetCount
     evidenceCount
     keyMetricCount
@@ -96,6 +97,9 @@ const RESULT_FIELDS = `
     error {
       kind
       message
+      provider
+      subject
+      subjectType
     }
     window {
       startDate
@@ -178,6 +182,9 @@ export const GET_WIDGET_DATA = gql`
       error {
         kind
         message
+        provider
+        subject
+        subjectType
       }
       range {
         startDate
@@ -395,6 +402,9 @@ const KEY_METRIC_VALUE_FIELDS = `
     error {
       kind
       message
+      provider
+      subject
+      subjectType
     }
     fetchedAt
 `

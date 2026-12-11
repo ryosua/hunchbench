@@ -65,7 +65,7 @@ describe('KeyMetricsWidget', () => {
           ...signUps.value!,
           value: null,
           formatted: null,
-          error: { kind: 'credentials', message: 'Token rejected' },
+          error: { kind: 'quota', message: '429 Too Many Requests', provider: 'Sender.net' },
         },
       },
     ])
@@ -73,7 +73,7 @@ describe('KeyMetricsWidget', () => {
     const row = await screen.findByRole('listitem', { name: 'Email signups' })
     expect(within(row).getByText('Live value unavailable')).toHaveAttribute(
       'title',
-      'Token rejected'
+      'Sender.net is limiting requests right now. Try again in a few minutes.'
     )
   })
 

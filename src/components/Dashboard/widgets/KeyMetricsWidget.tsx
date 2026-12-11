@@ -1,11 +1,13 @@
 import { useQuery } from '@apollo/client/react'
-import { Alert, Box, CircularProgress, Typography } from '@mui/material'
+import { Box, CircularProgress, Typography } from '@mui/material'
 import { GET_KEY_METRICS } from '../../../graphql/analytics'
 import type { KeyMetric, KeyMetricValue } from '../../../graphql/analyticsTypes'
 import { tint } from '../../../theme/tokens'
 import { changeBetween, isLowerBetter } from '../../Analytics/format'
 import ProviderMark from '../../Analytics/ProviderMark'
 import { periodText } from '../../KeyMetric/keyMetric'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
+import { sourceErrorMessage } from 'domains/core/errors/sourceErrorMessage'
 
 type KeyMetricsWidgetProps = {
   canvasId: string
@@ -17,7 +19,7 @@ const captionSx = { fontSize: '0.75rem', color: 'text.secondary' }
 const LiveReading = ({ value }: { value: KeyMetricValue }) => {
   if (value.error) {
     return (
-      <Typography sx={captionSx} title={value.error.message}>
+      <Typography sx={captionSx} title={sourceErrorMessage(value.error).message}>
         Live value unavailable
       </Typography>
     )
@@ -71,7 +73,7 @@ const KeyMetricsWidget = ({ canvasId, refresh }: KeyMetricsWidgetProps) => {
       </Box>
     )
   }
-  if (error) return <Alert severity="error">{error.message}</Alert>
+  if (error) return <ErrorAlert error={error} label="Couldn't load the key metrics" action="load" />
   const metrics = data?.keyMetrics ?? []
   if (metrics.length === 0) {
     return (

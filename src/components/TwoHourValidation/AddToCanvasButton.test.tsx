@@ -80,6 +80,8 @@ describe('AddToCanvasButton', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add to Canvas' }))
 
-    expect(await screen.findByText('Error adding to the canvas: No canvas')).toBeInTheDocument()
+    expect(
+      await screen.findByText("Couldn't add to the canvas. Something went wrong. Please try again.")
+    ).toBeInTheDocument()
   })
 })

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@apollo/client/react'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
-import { Alert, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
 import type { Assumption, AssumptionNote } from 'graphql/types'
 import {
   CREATE_ASSUMPTION_NOTE,
@@ -12,6 +12,7 @@ import {
 } from 'graphql/mutations'
 import Dialog from 'domains/core/components/Dialog'
 import { surface } from 'theme/tokens'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type AssumptionNotesProps = {
   assumption: Assumption
@@ -120,21 +121,24 @@ const AssumptionNotes = ({ assumption, canvasId, open, onClose }: AssumptionNote
       contentSx={{ pb: 3 }}
     >
       <>
-        {createError && (
-          <Alert severity="error" sx={{ mb: 1 }}>
-            Error creating note: {createError.message}
-          </Alert>
-        )}
-        {updateError && (
-          <Alert severity="error" sx={{ mb: 1 }}>
-            Error updating note: {updateError.message}
-          </Alert>
-        )}
-        {deleteError && (
-          <Alert severity="error" sx={{ mb: 1 }}>
-            Error deleting note: {deleteError.message}
-          </Alert>
-        )}
+        <ErrorAlert
+          error={createError}
+          label="Couldn't add the note"
+          action="save"
+          sx={{ mb: 1 }}
+        />
+        <ErrorAlert
+          error={updateError}
+          label="Couldn't update the note"
+          action="save"
+          sx={{ mb: 1 }}
+        />
+        <ErrorAlert
+          error={deleteError}
+          label="Couldn't delete the note"
+          action="delete"
+          sx={{ mb: 1 }}
+        />
         <Stack spacing={1} sx={{ mb: 2 }}>
           {assumption.notes.length === 0 && (
             <Typography variant="body2" color="text.secondary">

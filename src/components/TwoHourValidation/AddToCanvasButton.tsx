@@ -8,6 +8,7 @@ import {
 } from '../../graphql/fivePm'
 import { GET_CANVAS_DATA } from '../../graphql/queries'
 import { ideaPath } from '../../routing/paths'
+import { toUserMessage } from 'domains/core/errors/userMessage'
 
 type AddToCanvasButtonProps = {
   ideaId: string
@@ -70,7 +71,9 @@ const AddToCanvasButton = ({ ideaId, canvasId, disabled }: AddToCanvasButtonProp
             ) : undefined
           }
         >
-          {error ? `Error adding to the canvas: ${error.message}` : result && resultMessage(result)}
+          {error
+            ? `Couldn't add to the canvas. ${toUserMessage(error).message}`
+            : result && resultMessage(result)}
         </Alert>
       </Snackbar>
     </>

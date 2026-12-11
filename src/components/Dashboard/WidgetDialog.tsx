@@ -24,7 +24,13 @@ import type {
   WidgetType,
 } from '../../graphql/analyticsTypes'
 import QueryFields from '../Analytics/QueryFields'
-import { cleanFilters, providerOf, type QueryValue } from '../Analytics/queryHelpers'
+import {
+  cleanFilters,
+  providerOf,
+  toQueryFilterInput,
+  type QueryValue,
+} from '../Analytics/queryHelpers'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type WidgetDialogProps = {
   open: boolean
@@ -67,7 +73,7 @@ const initialQuery = (
   connectionId: widget?.connectionId ?? connections[0]?.id ?? '',
   metrics: widget?.query?.metrics ?? [],
   dimension: widget?.query?.dimension ?? '',
-  filters: widget?.query?.filters ?? [],
+  filters: (widget?.query?.filters ?? []).map(toQueryFilterInput),
 })
 
 const WidgetForm = ({
@@ -245,7 +251,7 @@ const WidgetForm = ({
             <ToggleButton value={12}>Full</ToggleButton>
           </ToggleButtonGroup>
         </Box>
-        {error && <Alert severity="error">{error.message}</Alert>}
+        <ErrorAlert error={error} action="save" />
       </Box>
     </Dialog>
   )

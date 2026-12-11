@@ -173,6 +173,7 @@ model AnalyticsConnection {
   secret        String?
   lastCheckedAt DateTime?
   lastError     String?
+  lastErrorKind String?
   widgets       DashboardWidget[]
   evidence      AnalyticsEvidence[]
   keyMetrics    AssumptionMetric[]

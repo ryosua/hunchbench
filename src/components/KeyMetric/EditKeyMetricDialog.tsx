@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@apollo/client/react'
-import { Alert, Box, CircularProgress, TextField } from '@mui/material'
+import { Box, CircularProgress, TextField } from '@mui/material'
 import Dialog from '../../domains/core/components/Dialog'
 import {
   CLEAR_ASSUMPTION_METRIC,
@@ -16,6 +16,7 @@ import { GET_CANVAS_DATA } from '../../graphql/queries'
 import type { Assumption } from '../../graphql/types'
 import KeyMetricSourceFields from './KeyMetricSourceFields'
 import { isSourceComplete, metricInput, sourceFrom, type KeyMetricSource } from './keyMetric'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type EditKeyMetricDialogProps = {
   assumption: Assumption
@@ -117,7 +118,7 @@ const KeyMetricForm = ({
           value={source}
           onChange={setSource}
         />
-        {error && <Alert severity="error">{error.message}</Alert>}
+        <ErrorAlert error={error} action="save" />
       </Box>
     </Dialog>
   )
@@ -136,7 +137,7 @@ const EditKeyMetricDialog = (props: EditKeyMetricDialogProps) => {
   if (loadError) {
     return (
       <Dialog open onClose={props.onClose} title="Edit key metric" hideActions>
-        <Alert severity="error">Could not load data sources: {loadError.message}</Alert>
+        <ErrorAlert error={loadError} label="Couldn't load the data sources" action="load" />
       </Dialog>
     )
   }

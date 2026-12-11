@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MockedProvider } from '@apollo/client/testing/react'
+import { GraphQLError } from 'graphql'
 import type { MockedResponse } from '@apollo/client/testing'
 import DataSourcesDialog from './DataSourcesDialog'
 import {
@@ -47,7 +48,10 @@ describe('DataSourcesDialog', () => {
     const ga = screen.getByRole('region', { name: 'Google Analytics 4 example.com' })
     expect(within(ga).getByText(/Connected · checked/)).toBeInTheDocument()
     const sender = screen.getByRole('region', { name: 'Sender.net Email list' })
-    expect(within(sender).getByText(/Sender.net rejected the API token/)).toBeInTheDocument()
+    expect(
+      within(sender).getByText(/Your Sender.net connection needs to be reconnected/)
+    ).toBeInTheDocument()
+    expect(within(sender).queryByText(/rejected the API token/)).not.toBeInTheDocument()
   })
 
   it('tests and saves a new GA4 data source', async () => {
@@ -119,7 +123,13 @@ describe('DataSourcesDialog', () => {
     renderDialog([
       {
         request: { query: DELETE_ANALYTICS_CONNECTION, variables: { id: 'conn-ga' } },
-        error: new Error('1 piece of evidence still use this data source. Remove it first.'),
+        result: {
+          errors: [
+            new GraphQLError('1 piece of evidence still use this data source. Remove it first.', {
+              extensions: { code: 'BAD_USER_INPUT', userFacing: true },
+            }),
+          ],
+        },
       },
     ])
 

@@ -19,7 +19,6 @@ import {
   Tab,
   TextField,
   MenuItem,
-  Alert,
   Button,
   IconButton,
   CircularProgress,
@@ -42,6 +41,7 @@ import {
   validationPath,
 } from '../routing/paths'
 import { visuallyHidden } from '../theme/tokens'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type IdeaInput = { name: string; description?: string }
 
@@ -189,12 +189,12 @@ const IdeaPage = () => {
   const isDefaultIdea = selectedIdea?.isDefault ?? false
   const defaultLabel = isDefaultIdea ? 'Default Idea' : 'Set as Default Idea'
   const errors = [
-    ideasError && `Error loading ideas: ${ideasError.message}`,
-    createIdeaError && `Error creating idea: ${createIdeaError.message}`,
-    deleteIdeaError && `Error deleting idea: ${deleteIdeaError.message}`,
-    updateIdeaError && `Error updating idea: ${updateIdeaError.message}`,
-    setDefaultError && `Error setting default idea: ${setDefaultError.message}`,
-  ].filter((message): message is string => Boolean(message))
+    { error: ideasError, label: "Couldn't load your ideas", action: 'load' as const },
+    { error: createIdeaError, label: "Couldn't create the idea", action: 'save' as const },
+    { error: deleteIdeaError, label: "Couldn't delete the idea", action: 'delete' as const },
+    { error: updateIdeaError, label: "Couldn't update the idea", action: 'save' as const },
+    { error: setDefaultError, label: "Couldn't set the default idea", action: 'save' as const },
+  ].filter(({ error }) => Boolean(error))
 
   return (
     <>
@@ -336,10 +336,8 @@ const IdeaPage = () => {
           pb: 3,
         }}
       >
-        {errors.map((message) => (
-          <Alert key={message} severity="error" sx={{ mb: 1.5 }}>
-            {message}
-          </Alert>
+        {errors.map(({ error, label, action }) => (
+          <ErrorAlert key={label} error={error} label={label} action={action} sx={{ mb: 1.5 }} />
         ))}
 
         {selectedIdea?.description && (

@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from '@apollo/client/react'
-import { Box, Typography, Button, Chip, CircularProgress, Alert } from '@mui/material'
+import { Box, Typography, Button, Chip, CircularProgress } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import FilterListOffIcon from '@mui/icons-material/FilterListOff'
 import { useState } from 'react'
@@ -30,6 +30,7 @@ import type { BoardMove } from './boardMoves'
 import { COLUMNS } from './columns'
 import { ASSUMPTION_PARAM } from '../../routing/paths'
 import { tint } from '../../theme/tokens'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type TestCardsProps = {
   ideaId: string
@@ -128,7 +129,7 @@ const TestCards = ({ ideaId, canvasId }: TestCardsProps) => {
   if (error) {
     return (
       <Box sx={{ flexGrow: 1 }}>
-        <Alert severity="error">Error loading test cards: {error.message}</Alert>
+        <ErrorAlert error={error} label="Couldn't load the test cards" action="load" />
       </Box>
     )
   }
@@ -172,11 +173,12 @@ const TestCards = ({ ideaId, canvasId }: TestCardsProps) => {
           New Test Card
         </Button>
       </Box>
-      {(updateError || reorderError) && (
-        <Alert severity="error" sx={{ mb: 1.5 }}>
-          Test card order update failed: {(updateError || reorderError)?.message}
-        </Alert>
-      )}
+      <ErrorAlert
+        error={updateError || reorderError}
+        label="Couldn't move the test card"
+        action="save"
+        sx={{ mb: 1.5 }}
+      />
       <DndContext
         sensors={sensors}
         collisionDetection={boardCollisionDetection}

@@ -4,7 +4,7 @@ import { useMutation } from '@apollo/client/react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
-import { Box, Paper, Alert, IconButton } from '@mui/material'
+import { Box, Paper, IconButton } from '@mui/material'
 import EditTestCard from 'components/EditTestCard'
 import type { TestCard as TestCardType } from 'graphql/types'
 import { DELETE_TEST_CARD, getTestCardRefetchOptions } from 'graphql/mutations'
@@ -14,6 +14,7 @@ import TestCardDeleteDialog from './TestCardDeleteDialog'
 import TestCardNotes from '../TestCardNotes'
 import type { EvidenceSummary } from 'graphql/analyticsTypes'
 import { EDIT_CARD_PARAM, EVIDENCE_PARAM, EXPANDED_CARD_PARAM } from '../../routing/paths'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type TestCardProps = {
   testCard: TestCardType
@@ -150,11 +151,12 @@ const TestCard = ({
         <DragIndicatorIcon sx={{ fontSize: 18 }} />
       </IconButton>
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        {deleteError && (
-          <Alert severity="error" sx={{ mb: 1 }}>
-            Delete failed: {deleteError.message}
-          </Alert>
-        )}
+        <ErrorAlert
+          error={deleteError}
+          label="Couldn't delete the test card"
+          action="delete"
+          sx={{ mb: 1 }}
+        />
         <TestCardHeader
           testCard={testCard}
           deletingCard={deletingCard}

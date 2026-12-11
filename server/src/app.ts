@@ -3,6 +3,7 @@ import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/dis
 import { expressMiddleware } from '@as-integrations/express5'
 import express, { type RequestHandler } from 'express'
 import { timingSafeEqual } from 'node:crypto'
+import { createErrorFormatter } from './errors.js'
 import { buildSchema } from './schema.js'
 
 export const GRAPHQL_PATH = '/graphql'
@@ -43,6 +44,8 @@ const serveApp = (staticDir: string): RequestHandler[] => [
 export const createApp = async ({ staticDir, apiToken }: AppOptions = {}) => {
   const server = new ApolloServer({
     schema: buildSchema(),
+    formatError: createErrorFormatter(),
+    includeStacktraceInErrorResponses: false,
     plugins: staticDir ? [ApolloServerPluginLandingPageDisabled()] : [],
   })
   await server.start()

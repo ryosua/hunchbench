@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@apollo/client/react'
 import {
-  Alert,
   Box,
   Button,
   IconButton,
@@ -23,6 +22,8 @@ import {
 import type { AnalyticsConnection, AnalyticsProviderInfo } from '../../graphql/analyticsTypes'
 import ProviderMark from '../Analytics/ProviderMark'
 import ConnectionForm from './ConnectionForm'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
+import { sourceErrorMessage } from 'domains/core/errors/sourceErrorMessage'
 
 type DataSourcesDialogProps = {
   open: boolean
@@ -104,7 +105,7 @@ const DataSourcesDialog = ({
               evidence for test cards.
             </Typography>
           )}
-          {deleteError && <Alert severity="error">{deleteError.message}</Alert>}
+          <ErrorAlert error={deleteError} label="Couldn't remove the data source" action="delete" />
           {connections.map((connection) => {
             const provider = providers.find((candidate) => candidate.key === connection.provider)
             return (
@@ -140,7 +141,12 @@ const DataSourcesDialog = ({
                     }}
                   >
                     {connection.lastError
-                      ? `● ${connection.lastError}`
+                      ? `● ${
+                          sourceErrorMessage({
+                            kind: connection.lastErrorKind ?? 'other',
+                            provider: connection.providerLabel,
+                          }).message
+                        }`
                       : `● Connected${checkedText(connection)}`}
                   </Typography>
                   {confirmingDelete === connection.id && (

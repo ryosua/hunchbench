@@ -1,5 +1,5 @@
 import type { AnalyticsConnection, AssumptionMetric, Prisma } from '../generated/prisma/client.js'
-import { GraphQLError } from 'graphql'
+import { invalidInputError, messageOf, notFoundError, userError } from '../errors.js'
 import { prisma } from '../db.js'
 import { KEY_METRICS_SECTION } from './keyMetrics.js'
 import { providerFor } from './registry.js'
@@ -22,9 +22,6 @@ type AssumptionMetricInput = {
 
 const DEFAULT_RANGE_DAYS = 28
 
-const userError = (message: string) =>
-  new GraphQLError(message, { extensions: { code: 'BAD_USER_INPUT' } })
-
 const findAssumption = async (id: string) => {
   const assumption = await prisma.assumption.findUnique({
     where: { id },
@@ -32,7 +29,7 @@ const findAssumption = async (id: string) => {
       canvasSection: { select: { name: true, canvas: { select: { ideaId: true } } } },
     },
   })
-  if (!assumption) throw userError(`No assumption with id ${id}`)
+  if (!assumption) throw notFoundError(`No assumption with id ${id}`)
   return assumption
 }
 
@@ -47,7 +44,7 @@ const keyMetricQuery = (input: QueryInput) => {
       limit: null,
     })
   } catch (error) {
-    throw userError(error instanceof Error ? error.message : String(error))
+    throw invalidInputError(messageOf(error))
   }
 }
 
@@ -57,7 +54,7 @@ const keyMetricOptions = (input: AssumptionMetricInput) => {
     rangeDays: input.rangeDays ?? DEFAULT_RANGE_DAYS,
   })
   if (!parsed.success) {
-    throw userError('aggregation must be total or latest, and rangeDays between 1 and 365')
+    throw invalidInputError('aggregation must be total or latest, and rangeDays between 1 and 365')
   }
   return parsed.data
 }
@@ -120,7 +117,7 @@ export const keyMetricResolvers = {
       const connection = await prisma.analyticsConnection.findUnique({
         where: { id: input.connectionId },
       })
-      if (!connection) throw userError(`No data source with id ${input.connectionId}`)
+      if (!connection) throw notFoundError(`No data source with id ${input.connectionId}`)
       if (connection.ideaId !== assumption.canvasSection.canvas.ideaId) {
         throw userError('That data source belongs to another idea')
       }

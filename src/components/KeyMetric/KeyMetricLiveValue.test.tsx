@@ -34,7 +34,13 @@ describe('KeyMetricLiveValue', () => {
               ...subscribersValue,
               value: null,
               formatted: null,
-              error: { kind: 'credentials', message: 'Sender.net rejected the API token.' },
+              error: {
+                kind: 'credentials',
+                message: 'Sender.net rejected the API token.',
+                provider: 'Sender.net',
+                subject: null,
+                subjectType: null,
+              },
             },
           },
         },
@@ -42,7 +48,10 @@ describe('KeyMetricLiveValue', () => {
     ])
 
     const unavailable = await screen.findByText('Live value unavailable')
-    expect(unavailable).toHaveAttribute('title', 'Sender.net rejected the API token.')
+    expect(unavailable).toHaveAttribute(
+      'title',
+      'Your Sender.net connection needs to be reconnected. Edit it in Data sources and test the connection.'
+    )
   })
 
   it('says quietly when the request fails', async () => {

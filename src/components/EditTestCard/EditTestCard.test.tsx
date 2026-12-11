@@ -319,9 +319,7 @@ describe('EditTestCard', () => {
       }
       setup({}, [assumptionErrorMock])
 
-      expect(
-        await screen.findByText(/Error loading assumptions: Failed to load assumptions/i)
-      ).toBeInTheDocument()
+      expect(await screen.findByText(/Couldn't load the assumptions/i)).toBeInTheDocument()
     })
 
     it('displays an error message if test card update fails', async () => {
@@ -358,9 +356,7 @@ describe('EditTestCard', () => {
 
       // Explicitly wait for the error message to appear
       await waitFor(() => {
-        expect(
-          screen.getByText(/Error updating test card: Failed to update test card/i)
-        ).toBeInTheDocument()
+        expect(screen.getByText(/Couldn't update the test card/i)).toBeInTheDocument()
       })
       expect(mockOnClose).not.toHaveBeenCalled()
     })

@@ -1,7 +1,8 @@
 import { useQuery } from '@apollo/client/react'
-import { Alert, Box, CircularProgress, Typography } from '@mui/material'
+import { Box, CircularProgress, Typography } from '@mui/material'
 import { GET_FIVE_PM_FRAMEWORK, type GetFivePmFrameworkQueryResult } from '../../graphql/fivePm'
 import FivePmForm from './FivePmForm'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type FivePmFrameworkProps = {
   ideaId: string
@@ -27,7 +28,7 @@ const FivePmFramework = ({ ideaId, canvasId }: FivePmFrameworkProps) => {
         Based on the 5 PM framework from Rob Walling&apos;s book <cite>Idea to Traction</cite>.
       </Typography>
 
-      {error && <Alert severity="error">Error loading the framework: {error.message}</Alert>}
+      <ErrorAlert error={error} label="Couldn't load the framework" action="load" />
       {loading && !data && (
         <Box sx={{ display: 'flex', justifyContent: 'center', pt: 6 }}>
           <CircularProgress size={28} />

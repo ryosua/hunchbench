@@ -49,7 +49,7 @@ describe('DatabaseSettings', () => {
 
     expect(restore).toHaveBeenCalledTimes(1)
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'is not a Hunchbench database backup'
+      "Couldn't restore the backup. Something went wrong. Please try again."
     )
   })
 })

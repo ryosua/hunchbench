@@ -1,10 +1,11 @@
 import { useQuery } from '@apollo/client/react'
-import { Alert, Box, CircularProgress } from '@mui/material'
+import { Box, CircularProgress } from '@mui/material'
 import { GET_WIDGET_DATA } from '../../../graphql/analytics'
 import type { DashboardWidget, WidgetData } from '../../../graphql/analyticsTypes'
 import StatGroupWidget from './StatGroupWidget'
 import TimeSeriesWidget from './TimeSeriesWidget'
 import TopListWidget from './TopListWidget'
+import ErrorAlert, { SourceErrorAlert } from 'domains/core/components/ErrorAlert'
 
 type AnalyticsWidgetBodyProps = {
   widget: DashboardWidget
@@ -12,12 +13,6 @@ type AnalyticsWidgetBodyProps = {
   refresh: boolean
   dimensionLabel: string
   color?: string
-}
-
-const SOURCE_ERROR_TITLE: Record<string, string> = {
-  credentials: 'Access problem',
-  notConfigured: 'Not set up',
-  other: 'The data source did not load',
 }
 
 const AnalyticsWidgetBody = ({
@@ -39,16 +34,11 @@ const AnalyticsWidgetBody = ({
       </Box>
     )
   }
-  if (error) return <Alert severity="error">{error.message}</Alert>
+  if (error) return <ErrorAlert error={error} label="Couldn't load this widget" action="load" />
   const widgetData = data?.widgetData
   if (!widgetData) return null
   if (widgetData.error) {
-    return (
-      <Alert severity={widgetData.error.kind === 'notConfigured' ? 'info' : 'error'}>
-        <strong>{SOURCE_ERROR_TITLE[widgetData.error.kind] ?? SOURCE_ERROR_TITLE.other}.</strong>{' '}
-        {widgetData.error.message}
-      </Alert>
-    )
+    return <SourceErrorAlert error={widgetData.error} />
   }
   if (widget.type === 'statGroup') return <StatGroupWidget data={widgetData} color={color} />
   if (widget.type === 'timeSeries') {

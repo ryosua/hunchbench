@@ -1,6 +1,6 @@
 import { useQuery } from '@apollo/client/react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
-import { Alert, Box, CircularProgress, LinearProgress, Link, Typography } from '@mui/material'
+import { Box, CircularProgress, LinearProgress, Link, Typography } from '@mui/material'
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
 import { GET_ACTIVE_TESTS } from '../../../graphql/analytics'
 import type { ActiveTest } from '../../../graphql/analyticsTypes'
@@ -9,6 +9,7 @@ import { tint, toneColor } from '../../../theme/tokens'
 import { formatDate } from '../../Analytics/format'
 import VerdictChip from '../../Evidence/VerdictChip'
 import { VERDICT_TONE } from '../../Evidence/verdicts'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type ActiveTestsWidgetProps = {
   canvasId: string
@@ -49,7 +50,8 @@ const ActiveTestsWidget = ({ canvasId, refresh }: ActiveTestsWidgetProps) => {
       </Box>
     )
   }
-  if (error) return <Alert severity="error">{error.message}</Alert>
+  if (error)
+    return <ErrorAlert error={error} label="Couldn't load the active tests" action="load" />
   const tests = data?.activeTests ?? []
   if (tests.length === 0) {
     return (

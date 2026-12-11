@@ -94,8 +94,9 @@ describe('ConnectClaudeDesktop', () => {
     await user.click(await screen.findByRole('button', { name: 'Connect to Claude Desktop' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not connect Claude Desktop: EACCES'
+      "Couldn't connect Claude Desktop. Something went wrong. Please try again."
     )
+    expect(screen.getByRole('alert')).not.toHaveTextContent('EACCES')
   })
 
   it('points to the desktop app and the dev command outside the desktop app', () => {

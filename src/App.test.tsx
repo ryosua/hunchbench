@@ -634,7 +634,8 @@ describe('App', () => {
     await user.type(await screen.findByLabelText(/Idea Name/i), 'Broken')
     await user.click(screen.getByRole('button', { name: 'Create Idea' }))
 
-    expect(await screen.findByText(/Error creating idea: Name already taken/)).toBeInTheDocument()
+    expect(await screen.findByText(/Couldn't create the idea/)).toBeInTheDocument()
+    expect(screen.queryByText(/Name already taken/)).not.toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/ideas/idea-1')
   })
 

@@ -26,9 +26,16 @@ import type {
   VerdictRule,
 } from '../../graphql/analyticsTypes'
 import QueryFields from '../Analytics/QueryFields'
-import { cleanFilters, providerOf, type QueryValue } from '../Analytics/queryHelpers'
+import {
+  cleanFilters,
+  providerOf,
+  toQueryFilterInput,
+  type QueryValue,
+} from '../Analytics/queryHelpers'
 import VerdictChip from './VerdictChip'
 import { ruleFrom, type RuleFields, type RuleKind } from './evidenceRules'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
+import { sourceErrorMessage } from 'domains/core/errors/sourceErrorMessage'
 
 type EvidenceDialogProps = {
   open: boolean
@@ -106,7 +113,7 @@ const EvidenceForm = ({
     connectionId: analytics?.connectionId ?? connections[0]?.id ?? '',
     metrics: analytics?.query.metrics ?? [],
     dimension: analytics?.query.dimension ?? '',
-    filters: analytics?.query.filters ?? [],
+    filters: (analytics?.query.filters ?? []).map(toQueryFilterInput),
   })
   const [startDate, setStartDate] = useState(analytics?.startDate ?? today())
   const [endDate, setEndDate] = useState(analytics?.endDate ?? '')
@@ -357,12 +364,18 @@ const EvidenceForm = ({
               Preview verdict
             </Button>
           </Box>
-          {previewState.error && <Alert severity="error">{previewState.error.message}</Alert>}
+          <ErrorAlert
+            error={previewState.error}
+            label="Couldn't preview the verdict"
+            action="load"
+          />
           {previewResult ? (
             <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mt: 0.5 }}>
               {!previewResult.error && <VerdictChip verdict={previewResult.verdict} />}
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {previewResult.error ? previewResult.error.message : previewResult.headline}
+                {previewResult.error
+                  ? sourceErrorMessage(previewResult.error).message
+                  : previewResult.headline}
               </Typography>
             </Box>
           ) : (
@@ -373,7 +386,7 @@ const EvidenceForm = ({
             )
           )}
         </Box>
-        {saveError && <Alert severity="error">{saveError.message}</Alert>}
+        <ErrorAlert error={saveError} action="save" where="evidence dialog" />
       </Box>
     </Dialog>
   )

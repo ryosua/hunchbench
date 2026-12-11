@@ -14,6 +14,10 @@ import type {
   AnalyticsProviderInfo,
 } from '../../graphql/analyticsTypes'
 import ProviderMark from '../Analytics/ProviderMark'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
+import { reportError } from 'domains/core/errors/reportError'
+import { sourceErrorMessage } from 'domains/core/errors/sourceErrorMessage'
+import { toUserMessage } from 'domains/core/errors/userMessage'
 
 type ConnectionFormProps = {
   ideaId: string
@@ -22,6 +26,8 @@ type ConnectionFormProps = {
   onDone: () => void
   onCancel: () => void
 }
+
+type TestResponse = { ok: boolean; message: string; errorKind?: string | null }
 
 type TestResult = { ok: boolean; message: string }
 
@@ -50,8 +56,18 @@ const ConnectionForm = ({
     refetch
   )
   const [testSettings, { loading: testing }] = useMutation<{
-    testAnalyticsConnectionSettings: TestResult
+    testAnalyticsConnectionSettings: TestResponse
   }>(TEST_ANALYTICS_CONNECTION_SETTINGS)
+
+  const resultOf = (response: TestResponse): TestResult => {
+    if (response.ok) return { ok: true, message: response.message }
+    reportError(response.message, { where: 'connection test', operation: provider.label })
+    return {
+      ok: false,
+      message: sourceErrorMessage({ kind: response.errorKind ?? 'other', provider: provider.label })
+        .message,
+    }
+  }
 
   const input = (): AnalyticsConnectionInput => ({
     provider: provider.key,
@@ -74,9 +90,11 @@ const ConnectionForm = ({
       const result = await testSettings({
         variables: { ideaId, id: connection?.id ?? null, input: input() },
       })
-      setTestResult(result.data?.testAnalyticsConnectionSettings ?? null)
+      const response = result.data?.testAnalyticsConnectionSettings
+      setTestResult(response ? resultOf(response) : null)
     } catch (error) {
-      setTestResult({ ok: false, message: error instanceof Error ? error.message : String(error) })
+      reportError(error, { where: 'connection test', operation: provider.label })
+      setTestResult({ ok: false, message: toUserMessage(error, { action: 'load' }).message })
     }
   }
 
@@ -153,7 +171,7 @@ const ConnectionForm = ({
           {testResult.message}
         </Alert>
       )}
-      {saveError && <Alert severity="error">{saveError.message}</Alert>}
+      <ErrorAlert error={saveError} action="save" />
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
         <Button
           variant="outlined"

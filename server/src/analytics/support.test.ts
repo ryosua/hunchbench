@@ -104,7 +104,7 @@ describe('toSourceError', () => {
       'credentials'
     )
     expect(toSourceError(new Error('7 PERMISSION_DENIED: User does not have access')).kind).toBe(
-      'credentials'
+      'permission'
     )
     expect(toSourceError(new Error('socket hang up'))).toEqual({
       kind: 'other',
@@ -149,6 +149,30 @@ describe('validation', () => {
 
   it('names the missing field of a rule', () => {
     expect(() => parseRule({ kind: 'targetByDueDate', target: 100 })).toThrow('minDays')
+  })
+})
+
+describe('toSourceError kinds', () => {
+  it('flags quota and rate limit errors', () => {
+    expect(toSourceError(new Error('8 RESOURCE_EXHAUSTED: Exhausted property tokens')).kind).toBe(
+      'quota'
+    )
+    expect(toSourceError(new Error('Sender.net returned 429 Too Many Requests')).kind).toBe('quota')
+  })
+
+  it('names the metric the provider did not recognize', () => {
+    expect(
+      toSourceError(
+        new Error('3 INVALID_ARGUMENT: Field xyz is not a valid metric.'),
+        'Google Analytics'
+      )
+    ).toEqual({
+      kind: 'invalidQuery',
+      message: '3 INVALID_ARGUMENT: Field xyz is not a valid metric.',
+      provider: 'Google Analytics',
+      subject: 'xyz',
+      subjectType: 'metric',
+    })
   })
 })
 

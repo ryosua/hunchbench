@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@apollo/client/react'
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, Paper, Stack, Typography } from '@mui/material'
 import {
   SAVE_FIVE_PM_ANSWERS,
   type FivePmFramework,
@@ -10,6 +10,7 @@ import FivePmQuestionField from './FivePmQuestionField'
 import { isInvalidDollars, withCalculatedArpa } from './pricing'
 import UnsavedChangesGuard from '../../domains/core/components/UnsavedChangesGuard'
 import AddToCanvasButton from './AddToCanvasButton'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type Answers = Record<string, string>
 
@@ -150,7 +151,7 @@ const FivePmForm = ({ framework, canvasId }: FivePmFormProps) => {
         </Button>
       </Box>
 
-      {saveError && <Alert severity="error">Error saving answers: {saveError.message}</Alert>}
+      <ErrorAlert error={saveError} label="Couldn't save your answers" action="save" />
     </Stack>
   )
 }
