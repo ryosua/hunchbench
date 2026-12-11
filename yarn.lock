@@ -3707,9 +3707,9 @@ victory-vendor@^38.1.1:
     d3-time "^3.0.0"
     d3-timer "^3.0.1"
 
-"visual-regression-workflow@git+https://github.com/ryosua/visual-regression-workflow.git#35c0f9a3260c07cc665157d75cabdd87e85b499a":
-  version "0.1.0"
-  resolved "git+https://github.com/ryosua/visual-regression-workflow.git#35c0f9a3260c07cc665157d75cabdd87e85b499a"
+"visual-regression-workflow@git+https://github.com/ryosua/visual-regression-workflow.git#v0.1.1":
+  version "0.1.1"
+  resolved "git+https://github.com/ryosua/visual-regression-workflow.git#f6d6c230c33e8577f7abde3324aa936f34430fec"
 
 vite-tsconfig-paths@^6.1.1:
   version "6.1.1"

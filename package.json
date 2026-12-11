@@ -64,7 +64,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
-    "visual-regression-workflow": "git+https://github.com/ryosua/visual-regression-workflow.git#35c0f9a3260c07cc665157d75cabdd87e85b499a",
+    "visual-regression-workflow": "git+https://github.com/ryosua/visual-regression-workflow.git#v0.1.1",
     "vite": "^8.3.8",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.1"
