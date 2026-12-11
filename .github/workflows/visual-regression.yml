@@ -1,0 +1,42 @@
+name: Visual Regression
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+
+concurrency:
+  group: visual-regression-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  visual:
+    uses: ryosua/visual-regression-workflow/.github/workflows/compare.yml@v0
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      pr: ${{ github.event.pull_request.number || inputs.pr }}
+      ignore-paths: |
+        **/*.md
+        docs/**
+        LICENSE
+        desktop/**
+        **/*.test.ts
+        **/*.test.tsx
+        src/setupTests.ts
+        eslint.config.js
+        .prettierrc
+        .github/dependabot.yml
+        .github/pull_request_template.md
+        .github/workflows/pr-verification.yml
+        .github/workflows/release.yml
+        .github/workflows/visual-baseline.yml
