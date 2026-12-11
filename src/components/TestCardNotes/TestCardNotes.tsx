@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@apollo/client/react'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
-import { Alert, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
 import type { TestCard as TestCardType, TestCardNote } from 'graphql/types'
 import {
   CREATE_TEST_CARD_NOTE,
@@ -11,6 +11,7 @@ import {
   getTestCardRefetchOptions,
 } from 'graphql/mutations'
 import { fieldLabelSx, surface } from 'theme/tokens'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type TestCardNotesProps = {
   testCard: TestCardType
@@ -113,21 +114,19 @@ const TestCardNotes = ({ testCard, canvasId }: TestCardNotesProps) => {
       <Typography component="h4" sx={{ ...fieldLabelSx, mb: 1 }}>
         Notes
       </Typography>
-      {createError && (
-        <Alert severity="error" sx={{ mb: 1 }}>
-          Error creating note: {createError.message}
-        </Alert>
-      )}
-      {updateError && (
-        <Alert severity="error" sx={{ mb: 1 }}>
-          Error updating note: {updateError.message}
-        </Alert>
-      )}
-      {deleteError && (
-        <Alert severity="error" sx={{ mb: 1 }}>
-          Error deleting note: {deleteError.message}
-        </Alert>
-      )}
+      <ErrorAlert error={createError} label="Couldn't add the note" action="save" sx={{ mb: 1 }} />
+      <ErrorAlert
+        error={updateError}
+        label="Couldn't update the note"
+        action="save"
+        sx={{ mb: 1 }}
+      />
+      <ErrorAlert
+        error={deleteError}
+        label="Couldn't delete the note"
+        action="delete"
+        sx={{ mb: 1 }}
+      />
       <Stack spacing={1} sx={{ mb: 2 }}>
         {testCard.notes.length === 0 && (
           <Typography variant="body2" color="text.secondary">

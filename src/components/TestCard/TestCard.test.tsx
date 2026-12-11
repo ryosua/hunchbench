@@ -255,7 +255,9 @@ describe('TestCard', () => {
     await user.click(screen.getByRole('button', { name: 'Confirm Delete' }))
 
     await waitFor(() => {
-      expect(screen.getByText(/Delete failed: Failed to delete test card/i)).toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        "Couldn't delete the test card. Something went wrong. Please try again."
+      )
     })
   })
 

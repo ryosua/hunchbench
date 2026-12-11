@@ -5,6 +5,8 @@ import type { KeyMetricValue } from '../../graphql/analyticsTypes'
 import type { AssumptionMetric } from '../../graphql/types'
 import ProviderMark from '../Analytics/ProviderMark'
 import { periodText } from './keyMetric'
+import { sourceErrorMessage } from 'domains/core/errors/sourceErrorMessage'
+import { toUserMessage } from 'domains/core/errors/userMessage'
 
 type KeyMetricLiveValueProps = {
   assumptionId: string
@@ -20,7 +22,11 @@ const KeyMetricLiveValue = ({ assumptionId, metric }: KeyMetricLiveValueProps) =
   )
   const value = data?.keyMetricValue
   const period = periodText(metric.aggregation, metric.rangeDays)
-  const failure = error?.message ?? value?.error?.message
+  const failure = error
+    ? toUserMessage(error, { action: 'load' }).message
+    : value?.error
+      ? sourceErrorMessage(value.error).message
+      : undefined
   const missing = !loading && !failure && (!value || value.formatted === null)
 
   return (

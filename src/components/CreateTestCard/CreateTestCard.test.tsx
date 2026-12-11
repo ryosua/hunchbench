@@ -439,9 +439,7 @@ describe('CreateTestCard', () => {
       setup({ mocks: errorMocks })
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/Error loading assumptions: Failed to load assumptions/i)
-        ).toBeInTheDocument()
+        expect(screen.getByText(/Couldn't load the assumptions/i)).toBeInTheDocument()
       })
     })
 
@@ -490,9 +488,7 @@ describe('CreateTestCard', () => {
 
       // Wait for error message
       await waitFor(() => {
-        expect(
-          screen.getByText(/Error creating test card: Failed to create test card/i)
-        ).toBeInTheDocument()
+        expect(screen.getByText(/Couldn't create the test card/i)).toBeInTheDocument()
       })
       expect(mockOnClose).not.toHaveBeenCalled() // onClose should not be called on error
     })

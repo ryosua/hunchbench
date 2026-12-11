@@ -1,43 +1,44 @@
 import { useState } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { desktopBridge, type DesktopBridge } from '../../desktop/bridge'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type DatabaseSettingsProps = {
   bridge?: DesktopBridge
 }
 
-type Outcome = { severity: 'success' | 'error'; message: string } | null
-
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
+type Outcome = { severity: 'success'; message: string } | null
 
 const DatabaseSettings = ({ bridge = desktopBridge() }: DatabaseSettingsProps) => {
   const [outcome, setOutcome] = useState<Outcome>(null)
+  const [failure, setFailure] = useState<{ error: unknown; label: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
   if (!bridge) {
     return null
   }
 
-  const run = async (action: () => Promise<Outcome>) => {
+  const run = async (label: string, action: () => Promise<Outcome>) => {
     setBusy(true)
     setOutcome(null)
+    setFailure(null)
     try {
       setOutcome(await action())
     } catch (error) {
-      setOutcome({ severity: 'error', message: messageOf(error) })
+      setFailure({ error, label })
     } finally {
       setBusy(false)
     }
   }
 
   const handleBackUp = () =>
-    run(async () => {
+    run("Couldn't back up the database", async () => {
       const file = await bridge.database.backUp()
       return file ? { severity: 'success', message: `Backed up to ${file}` } : null
     })
 
   const handleRestore = () =>
-    run(async () => {
+    run("Couldn't restore the backup", async () => {
       await bridge.database.restore()
       return null
     })
@@ -65,6 +66,7 @@ const DatabaseSettings = ({ bridge = desktopBridge() }: DatabaseSettingsProps) =
           {outcome.message}
         </Alert>
       )}
+      <ErrorAlert error={failure?.error} label={failure?.label} where="database" sx={{ mt: 1.5 }} />
     </Box>
   )
 }

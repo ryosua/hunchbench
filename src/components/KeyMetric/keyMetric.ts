@@ -4,7 +4,7 @@ import type {
   KeyMetricAggregation,
 } from '../../graphql/analyticsTypes'
 import type { AssumptionMetric } from '../../graphql/types'
-import { cleanFilters, type QueryValue } from '../Analytics/queryHelpers'
+import { cleanFilters, toQueryFilterInput, type QueryValue } from '../Analytics/queryHelpers'
 
 export const KEY_METRICS_SECTION = 'Key Metrics'
 
@@ -31,12 +31,7 @@ export const sourceFrom = (
     connectionId: metric?.connectionId ?? connections[0]?.id ?? '',
     metrics: metric?.query.metrics ?? [],
     dimension: '',
-    filters:
-      metric?.query.filters.map(({ field, operator, values }) => ({
-        field,
-        operator,
-        values,
-      })) ?? [],
+    filters: metric?.query.filters.map(toQueryFilterInput) ?? [],
   },
   aggregation: metric?.aggregation ?? 'total',
   rangeDays: metric?.rangeDays ?? DEFAULT_RANGE_DAYS,

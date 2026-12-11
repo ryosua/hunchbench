@@ -22,6 +22,7 @@ import CanvasSection from './CanvasSection'
 import DeleteConfirmationDialog from './DeleteConfirmationDialog'
 import StatusLegend from './StatusLegend'
 import { canvasGridTemplateAreas, sections } from './sections'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type LeanCanvasProps = {
   ideaId: string
@@ -204,7 +205,7 @@ const LeanCanvas = ({ ideaId, selectedCanvasId }: LeanCanvasProps) => {
   if (error) {
     return (
       <Box sx={{ flexGrow: 1 }}>
-        <Alert severity="error">Error loading canvas data: {error.message}</Alert>
+        <ErrorAlert error={error} label="Couldn't load the canvas" action="load" />
       </Box>
     )
   }
@@ -234,26 +235,30 @@ const LeanCanvas = ({ ideaId, selectedCanvasId }: LeanCanvasProps) => {
         <StatusLegend />
       </Box>
 
-      {createError && (
-        <Alert severity="error" sx={{ mb: 1 }}>
-          Error creating assumption: {createError.message}
-        </Alert>
-      )}
-      {updateError && (
-        <Alert severity="error" sx={{ mb: 1 }}>
-          Error updating assumption: {updateError.message}
-        </Alert>
-      )}
-      {deleteError && (
-        <Alert severity="error" sx={{ mb: 1 }}>
-          Error deleting assumption: {deleteError.message}
-        </Alert>
-      )}
-      {reorderError && (
-        <Alert severity="error" sx={{ mb: 1 }}>
-          Error reordering assumptions: {reorderError.message}
-        </Alert>
-      )}
+      <ErrorAlert
+        error={createError}
+        label="Couldn't add the assumption"
+        action="save"
+        sx={{ mb: 1 }}
+      />
+      <ErrorAlert
+        error={updateError}
+        label="Couldn't update the assumption"
+        action="save"
+        sx={{ mb: 1 }}
+      />
+      <ErrorAlert
+        error={deleteError}
+        label="Couldn't delete the assumption"
+        action="delete"
+        sx={{ mb: 1 }}
+      />
+      <ErrorAlert
+        error={reorderError}
+        label="Couldn't reorder the assumptions"
+        action="save"
+        sx={{ mb: 1 }}
+      />
 
       <Box
         sx={{

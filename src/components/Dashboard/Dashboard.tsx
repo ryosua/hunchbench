@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@apollo/client/react'
 import {
-  Alert,
   Box,
   Button,
   CircularProgress,
@@ -37,6 +36,8 @@ import DashboardEmptyState from './DashboardEmptyState'
 import DataSourcesDialog from './DataSourcesDialog'
 import WidgetCard from './WidgetCard'
 import WidgetDialog from './WidgetDialog'
+import { toQueryFilterInput } from '../Analytics/queryHelpers'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type DashboardProps = {
   ideaId: string
@@ -55,11 +56,7 @@ const widgetInput = (widget: DashboardWidget, width: number) => ({
     ? {
         metrics: widget.query.metrics,
         dimension: widget.query.dimension,
-        filters: widget.query.filters.map(({ field, operator, values }) => ({
-          field,
-          operator,
-          values,
-        })),
+        filters: widget.query.filters.map(toQueryFilterInput),
         limit: widget.query.limit,
       }
     : null,
@@ -114,7 +111,7 @@ const Dashboard = ({ ideaId, canvasId, ideaName }: DashboardProps) => {
   if (loadError) {
     return (
       <Box sx={{ flexGrow: 1 }}>
-        <Alert severity="error">Error loading the dashboard: {loadError.message}</Alert>
+        <ErrorAlert error={loadError} label="Couldn't load the dashboard" action="load" />
       </Box>
     )
   }
@@ -240,11 +237,7 @@ const Dashboard = ({ ideaId, canvasId, ideaName }: DashboardProps) => {
         )}
       </Box>
 
-      {actionError && (
-        <Alert severity="error" sx={{ mb: 1.5 }}>
-          {actionError.message}
-        </Alert>
-      )}
+      <ErrorAlert error={actionError} where="dashboard" sx={{ mb: 1.5 }} />
 
       {widgets.length === 0 ? (
         <DashboardEmptyState

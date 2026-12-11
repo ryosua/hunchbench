@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useMutation, useQuery } from '@apollo/client/react'
-import { Alert } from '@mui/material'
 import Dialog from 'domains/core/components/Dialog'
 import { GET_CANVAS_DATA } from 'graphql/queries'
 import { CREATE_TEST_CARD, getTestCardRefetchOptions } from 'graphql/mutations'
 import type { GetCanvasDataQueryResult } from 'graphql/types'
 import TestCardForm, { TestCardFormData } from '../TestCardForm/TestCardForm'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 export type CreateTestCardProps = {
   isOpen: boolean
@@ -113,16 +113,18 @@ const CreateTestCard = ({
       loading={creatingTestCard}
       maxWidth="md"
     >
-      {assumptionError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Error loading assumptions: {assumptionError.message}
-        </Alert>
-      )}
-      {createError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Error creating test card: {createError.message}
-        </Alert>
-      )}
+      <ErrorAlert
+        error={assumptionError}
+        label="Couldn't load the assumptions"
+        action="load"
+        sx={{ mb: 2 }}
+      />
+      <ErrorAlert
+        error={createError}
+        label="Couldn't create the test card"
+        action="save"
+        sx={{ mb: 2 }}
+      />
       <TestCardForm
         formData={formData}
         onFormChange={handleFormChange}

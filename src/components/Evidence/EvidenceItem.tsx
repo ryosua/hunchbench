@@ -1,15 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@apollo/client/react'
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  IconButton,
-  Link,
-  Menu,
-  MenuItem,
-  Typography,
-} from '@mui/material'
+import { Box, CircularProgress, IconButton, Link, Menu, MenuItem, Typography } from '@mui/material'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import { GET_EVIDENCE_RESULT } from '../../graphql/analytics'
@@ -20,6 +11,7 @@ import MetricChart from '../Analytics/MetricChart'
 import ProviderMark from '../Analytics/ProviderMark'
 import { providerColor } from '../Analytics/providerMarks'
 import VerdictChip from './VerdictChip'
+import ErrorAlert, { SourceErrorAlert } from 'domains/core/components/ErrorAlert'
 
 type EvidenceItemProps = {
   evidence: Evidence
@@ -139,7 +131,7 @@ const EvidenceItem = ({ evidence, onEdit, onDelete }: EvidenceItemProps) => {
           <CircularProgress size={20} aria-label={`Loading ${evidence.title}`} />
         </Box>
       )}
-      {error && <Alert severity="error">{error.message}</Alert>}
+      <ErrorAlert error={error} label="Couldn't load this evidence" action="load" />
       {result && (
         <>
           <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1.25 }}>
@@ -148,14 +140,7 @@ const EvidenceItem = ({ evidence, onEdit, onDelete }: EvidenceItemProps) => {
               {result.headline}
             </Typography>
           </Box>
-          {result.error && (
-            <Alert
-              severity={result.error.kind === 'notConfigured' ? 'info' : 'error'}
-              sx={{ mb: 1.25 }}
-            >
-              {result.error.message}
-            </Alert>
-          )}
+          {result.error && <SourceErrorAlert error={result.error} sx={{ mb: 1.25 }} />}
           {result.stats.length > 0 && (
             <Box
               sx={{

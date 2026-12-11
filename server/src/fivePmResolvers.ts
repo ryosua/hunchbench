@@ -1,4 +1,4 @@
-import { GraphQLError } from 'graphql'
+import { invalidInputError, notFoundError } from './errors.js'
 import { prisma } from './db.js'
 import { ARPA, FIVE_PM_QUESTION_IDS, FIVE_PM_SECTIONS, PRICING_TYPE } from './fivePmQuestions.js'
 import {
@@ -11,9 +11,6 @@ import {
 type AnswerInput = { questionId: string; answer: string }
 type StoredAnswers = Record<string, string>
 type FrameworkRow = { ideaId: string; answers: unknown; updatedAt: Date } | null
-
-const userError = (message: string) =>
-  new GraphQLError(message, { extensions: { code: 'BAD_USER_INPUT' } })
 
 const storedAnswers = (row: FrameworkRow): StoredAnswers => (row?.answers ?? {}) as StoredAnswers
 
@@ -85,14 +82,14 @@ export const fivePmResolvers = {
         .map(({ questionId }) => questionId)
         .filter((questionId) => !FIVE_PM_QUESTION_IDS.includes(questionId))
       if (unknownIds.length) {
-        throw userError(
+        throw invalidInputError(
           `Unknown question ids: ${unknownIds.join(', ')}. Valid ids: ${FIVE_PM_QUESTION_IDS.join(', ')}`
         )
       }
       const problems = answers.map(invalidAnswer).filter(Boolean)
-      if (problems.length) throw userError(problems.join('; '))
+      if (problems.length) throw invalidInputError(problems.join('; '))
       const idea = await prisma.idea.findUnique({ where: { id: ideaId } })
-      if (!idea) throw userError(`No idea with id ${ideaId}`)
+      if (!idea) throw notFoundError(`No idea with id ${ideaId}`)
       return prisma.$transaction(async (tx) => {
         const existing = await tx.fivePmFramework.findUnique({ where: { ideaId } })
         const merged = mergeAnswers(storedAnswers(existing), answers)
@@ -110,7 +107,7 @@ export const fivePmResolvers = {
           where: { ideaId },
           include: { sections: { include: { assumptions: true } } },
         })
-        if (!canvas) throw userError(`No canvas for idea ${ideaId}`)
+        if (!canvas) throw notFoundError(`No canvas for idea ${ideaId}`)
         const row = await tx.fivePmFramework.findUnique({ where: { ideaId } })
         const candidates = canvasCandidates(storedAnswers(row))
         const seen = new Set(

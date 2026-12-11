@@ -8,6 +8,7 @@ import {
   SAVE_GOOGLE_SERVICE_ACCOUNT,
   type GoogleServiceAccount,
 } from '../../graphql/settings'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type ServiceAccountResult = { googleServiceAccount: GoogleServiceAccount }
 
@@ -90,9 +91,7 @@ const GoogleServiceAccountSettings = () => {
       </Typography>
 
       {loading && <CircularProgress size={20} aria-label="Loading Google credentials" />}
-      {error && (
-        <Alert severity="error">Could not load the Google credentials: {error.message}</Alert>
-      )}
+      <ErrorAlert error={error} label="Couldn't load the Google credentials" action="load" />
       {account && (
         <Alert
           severity={account.source === 'NONE' ? 'info' : 'success'}
@@ -107,11 +106,12 @@ const GoogleServiceAccountSettings = () => {
           {statusText(account)}
         </Alert>
       )}
-      {clearError && (
-        <Alert severity="error" sx={{ mt: 1 }}>
-          Could not remove the key: {clearError.message}
-        </Alert>
-      )}
+      <ErrorAlert
+        error={clearError}
+        label="Couldn't remove the key"
+        action="delete"
+        sx={{ mt: 1 }}
+      />
 
       <TextField
         label="Service account key (JSON)"
@@ -142,11 +142,7 @@ const GoogleServiceAccountSettings = () => {
           Save key
         </Button>
       </Stack>
-      {saveError && (
-        <Alert severity="error" sx={{ mt: 1.5 }}>
-          {saveError.message}
-        </Alert>
-      )}
+      <ErrorAlert error={saveError} label="Couldn't save the key" action="save" sx={{ mt: 1.5 }} />
       {savedEmail && (
         <Alert severity="success" sx={{ mt: 1.5 }}>
           Saved. Google data sources now use {savedEmail}.

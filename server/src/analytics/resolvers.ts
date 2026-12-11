@@ -5,7 +5,7 @@ import {
   type DashboardWidget,
   type Evidence,
 } from '../generated/prisma/client.js'
-import { GraphQLError } from 'graphql'
+import { invalidInputError, messageOf, notFoundError, userError } from '../errors.js'
 import { prisma } from '../db.js'
 import { providerFor, providers, isProviderKey } from './registry.js'
 import { encryptSecret, serverKey } from './secrets.js'
@@ -19,6 +19,7 @@ import {
   type EvidenceResult,
 } from './service.js'
 import type { AnalyticsQuery, WidgetType } from './types.js'
+import { errorKindOf } from './sourceErrors.js'
 import { combineVerdicts } from './verdicts.js'
 import { parseIsoDate, parseQuery, parseRule, storedQuery, storedRule } from './validation.js'
 
@@ -32,8 +33,13 @@ const WIDGET_TYPES: WidgetType[] = [
 const CANVAS_WIDGET_TYPES: WidgetType[] = ['activeTests', 'keyMetrics']
 const RANGE_DAYS = [7, 28, 90]
 
-const userError = (message: string) =>
-  new GraphQLError(message, { extensions: { code: 'BAD_USER_INPUT' } })
+const dateInput = (value: string, field: string) => {
+  try {
+    return parseIsoDate(value, field)
+  } catch (error) {
+    throw invalidInputError(messageOf(error))
+  }
+}
 
 const isoDay = (date: Date | null) => (date ? date.toISOString().slice(0, 10) : null)
 
@@ -72,13 +78,18 @@ type EvidenceGraphInput = {
   externalUrl?: string | null
 }
 
-const toQuery = (input: QueryInput): AnalyticsQuery =>
-  parseQuery({
-    metrics: input.metrics,
-    dimension: input.dimension || null,
-    filters: (input.filters ?? []).filter((filter) => filter.field && filter.values.length),
-    limit: input.limit ?? null,
-  })
+const toQuery = (input: QueryInput): AnalyticsQuery => {
+  try {
+    return parseQuery({
+      metrics: input.metrics,
+      dimension: input.dimension || null,
+      filters: (input.filters ?? []).filter((filter) => filter.field && filter.values.length),
+      limit: input.limit ?? null,
+    })
+  } catch (error) {
+    throw invalidInputError(messageOf(error))
+  }
+}
 
 const configFrom = (provider: string, entries: ConfigEntry[]) => {
   const definition = providerFor(provider)
@@ -93,13 +104,20 @@ const configFrom = (provider: string, entries: ConfigEntry[]) => {
 }
 
 const checkConnectionInput = (input: ConnectionInput) => {
-  if (!isProviderKey(input.provider)) throw userError(`Unknown provider "${input.provider}"`)
+  if (!isProviderKey(input.provider))
+    throw invalidInputError(`Unknown provider "${input.provider}"`)
   if (!input.name.trim()) throw userError('Name is required')
 }
 
+const checkFields = (check: Awaited<ReturnType<typeof testConnection>>) => ({
+  lastCheckedAt: new Date(),
+  lastError: check.ok ? null : check.message,
+  lastErrorKind: check.error?.kind ?? null,
+})
+
 const findConnection = async (id: string) => {
   const connection = await prisma.analyticsConnection.findUnique({ where: { id } })
-  if (!connection) throw userError(`No data source with id ${id}`)
+  if (!connection) throw notFoundError(`No data source with id ${id}`)
   return connection
 }
 
@@ -112,7 +130,7 @@ const ideaIdOfTestCard = async (testCardId: string) => {
       },
     },
   })
-  if (!card) throw userError(`No test card with id ${testCardId}`)
+  if (!card) throw notFoundError(`No test card with id ${testCardId}`)
   return card.assumption.canvasSection.canvas.ideaId
 }
 
@@ -125,7 +143,7 @@ const nextWidgetPosition = async (dashboardId: string) =>
 
 const widgetFields = (input: WidgetInput, ideaConnections: AnalyticsConnection[]) => {
   if (!WIDGET_TYPES.includes(input.type as WidgetType)) {
-    throw userError(`Widget type must be one of ${WIDGET_TYPES.join(', ')}`)
+    throw invalidInputError(`Widget type must be one of ${WIDGET_TYPES.join(', ')}`)
   }
   if (!input.title.trim()) throw userError('Title is required')
   const width = input.width <= 6 ? 6 : 12
@@ -161,16 +179,16 @@ const evidenceDataFrom = async (testCardId: string, input: EvidenceGraphInput) =
   if (connection.ideaId !== (await ideaIdOfTestCard(testCardId))) {
     throw userError('That data source belongs to another idea')
   }
-  const startDate = parseIsoDate(input.startDate, 'startDate')
-  const endDate = input.endDate ? parseIsoDate(input.endDate, 'endDate') : null
-  if (endDate && endDate < startDate) throw userError('endDate must be on or after startDate')
+  const startDate = dateInput(input.startDate, 'startDate')
+  const endDate = input.endDate ? dateInput(input.endDate, 'endDate') : null
+  if (endDate && endDate < startDate)
+    throw userError('Pick an end date on or after the start date.')
+  const query = toQuery(input.query)
   let rule
-  let query
   try {
     rule = parseRule(input.rule ?? null)
-    query = toQuery(input.query)
   } catch (error) {
-    throw userError(error instanceof Error ? error.message : String(error))
+    throw invalidInputError(messageOf(error))
   }
   if (
     (rule?.kind === 'shareOf' || rule?.kind === 'topRank' || rule?.kind === 'beats') &&
@@ -201,7 +219,7 @@ const resultFor = async (
   refresh = false
 ): Promise<EvidenceResult & { evidenceId: string }> => {
   if (!evidence.analytics) {
-    throw userError('Only analytics evidence has results')
+    throw invalidInputError('Only analytics evidence has results')
   }
   const { analytics } = evidence
   const result = await evidenceResult(
@@ -252,7 +270,7 @@ export const analyticsResolvers = {
         where: { id: widgetId },
         include: { connection: true },
       })
-      if (!widget) throw userError(`No widget with id ${widgetId}`)
+      if (!widget) throw notFoundError(`No widget with id ${widgetId}`)
       if (!widget.connection) throw userError('This widget has no data source')
       const days = RANGE_DAYS.includes(rangeDays) ? rangeDays : 28
       const data = await widgetData(
@@ -287,7 +305,7 @@ export const analyticsResolvers = {
         where: { id: evidenceId },
         include: evidenceInclude,
       })
-      if (!evidence) throw userError(`No evidence with id ${evidenceId}`)
+      if (!evidence) throw notFoundError(`No evidence with id ${evidenceId}`)
       return resultFor(evidence, Boolean(refresh))
     },
     previewAnalyticsEvidence: async (
@@ -338,7 +356,7 @@ export const analyticsResolvers = {
             testCard,
             evidenceCount: items.length,
             verdict: combineVerdicts(results.map((result) => result.verdict)),
-            headline: lead ? (lead.error ? lead.error.message : lead.headline) : null,
+            headline: lead?.headline ?? null,
             progress: lead?.progress ?? null,
             providers: [
               ...new Set(
@@ -365,8 +383,8 @@ export const analyticsResolvers = {
         connection,
         toQuery(query),
         {
-          startDate: parseIsoDate(startDate, 'startDate'),
-          endDate: parseIsoDate(endDate, 'endDate'),
+          startDate: dateInput(startDate, 'startDate'),
+          endDate: dateInput(endDate, 'endDate'),
         },
         false
       )
@@ -404,7 +422,7 @@ export const analyticsResolvers = {
       const check = await testConnection(connection)
       return prisma.analyticsConnection.update({
         where: { id: connection.id },
-        data: { lastCheckedAt: new Date(), lastError: check.ok ? null : check.message },
+        data: checkFields(check),
       })
     },
     updateAnalyticsConnection: async (
@@ -414,7 +432,7 @@ export const analyticsResolvers = {
       checkConnectionInput(input)
       const existing = await findConnection(id)
       if (existing.provider !== input.provider)
-        throw userError('The provider of a data source cannot change')
+        throw invalidInputError('The provider of a data source cannot change')
       const updated = await prisma.analyticsConnection.update({
         where: { id },
         data: {
@@ -428,7 +446,7 @@ export const analyticsResolvers = {
       const check = await testConnection(updated)
       return prisma.analyticsConnection.update({
         where: { id },
-        data: { lastCheckedAt: new Date(), lastError: check.ok ? null : check.message },
+        data: checkFields(check),
       })
     },
     deleteAnalyticsConnection: async (_: unknown, { id }: { id: string }) => {
@@ -445,7 +463,7 @@ export const analyticsResolvers = {
       const check = await testConnection(connection)
       await prisma.analyticsConnection.update({
         where: { id },
-        data: { lastCheckedAt: new Date(), lastError: check.ok ? null : check.message },
+        data: checkFields(check),
       })
       return { ok: check.ok, message: check.message, errorKind: check.error?.kind ?? null }
     },
@@ -488,7 +506,7 @@ export const analyticsResolvers = {
         where: { id },
         include: { dashboard: true },
       })
-      if (!widget) throw userError(`No widget with id ${id}`)
+      if (!widget) throw notFoundError(`No widget with id ${id}`)
       const connections = await prisma.analyticsConnection.findMany({
         where: { ideaId: widget.dashboard.ideaId },
       })
@@ -509,7 +527,7 @@ export const analyticsResolvers = {
       })
       const ids = new Set(existing.map((widget) => widget.id))
       if (widgetIds.length !== ids.size || !widgetIds.every((id) => ids.has(id))) {
-        throw userError('widgetIds must list every widget on the dashboard exactly once')
+        throw invalidInputError('widgetIds must list every widget on the dashboard exactly once')
       }
       await prisma.$transaction(
         widgetIds.map((id, position) =>
@@ -522,7 +540,7 @@ export const analyticsResolvers = {
       _: unknown,
       { ideaId, rangeDays }: { ideaId: string; rangeDays: number }
     ) => {
-      if (!RANGE_DAYS.includes(rangeDays)) throw userError('rangeDays must be 7, 28 or 90')
+      if (!RANGE_DAYS.includes(rangeDays)) throw invalidInputError('rangeDays must be 7, 28 or 90')
       await ensureDashboard(ideaId)
       return prisma.dashboard.update({ where: { ideaId }, data: { rangeDays } })
     },
@@ -596,7 +614,7 @@ export const analyticsResolvers = {
       { id, input }: { id: string; input: EvidenceGraphInput }
     ) => {
       const existing = await prisma.evidence.findUnique({ where: { id } })
-      if (!existing) throw userError(`No evidence with id ${id}`)
+      if (!existing) throw notFoundError(`No evidence with id ${id}`)
       const { connection, title, evidence, externalUrl } = await evidenceDataFrom(
         existing.testCardId,
         input
@@ -649,6 +667,8 @@ export const analyticsResolvers = {
     config: (connection: AnalyticsConnection) =>
       Object.entries(configOf(connection)).map(([key, value]) => ({ key, value })),
     hasSecret: (connection: AnalyticsConnection) => Boolean(connection.secret),
+    lastErrorKind: (connection: AnalyticsConnection) =>
+      connection.lastError ? (connection.lastErrorKind ?? errorKindOf(connection.lastError)) : null,
     lastCheckedAt: (connection: AnalyticsConnection) =>
       connection.lastCheckedAt?.toISOString() ?? null,
     createdAt: (connection: AnalyticsConnection) => connection.createdAt.toISOString(),

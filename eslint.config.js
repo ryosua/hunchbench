@@ -102,5 +102,25 @@ export default tseslint.config(
         version: 'detect',
       },
     },
+  },
+
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/domains/core/**', '**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "JSXExpressionContainer MemberExpression[property.name='message'][object.name=/^(e|err|error|reason)$|Error$/]",
+          message: 'Show errors with ErrorAlert or toUserMessage, not error.message.',
+        },
+        {
+          selector:
+            "JSXExpressionContainer MemberExpression[property.name='message'][object.property.name=/^error$|Error$/]",
+          message: 'Show errors with ErrorAlert, SourceErrorAlert or sourceErrorMessage.',
+        },
+      ],
+    },
   }
 )

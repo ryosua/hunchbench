@@ -92,7 +92,13 @@ describe('GoogleServiceAccountSettings', () => {
     const user = userEvent.setup()
     renderSettings([
       statusMock(account('NONE', null)),
-      saveMock('{}', { errors: [new GraphQLError('This is not a service account key.')] }),
+      saveMock('{}', {
+        errors: [
+          new GraphQLError('This is not a service account key.', {
+            extensions: { code: 'BAD_USER_INPUT', userFacing: true },
+          }),
+        ],
+      }),
     ])
 
     await user.click(await screen.findByLabelText('Service account key (JSON)'))

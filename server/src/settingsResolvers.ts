@@ -1,4 +1,4 @@
-import { GraphQLError } from 'graphql'
+import { messageOf, userError } from './errors.js'
 import {
   GOOGLE_SERVICE_ACCOUNT_SETTING,
   googleCredentialsChanged,
@@ -7,14 +7,11 @@ import {
 } from './analytics/providers/google.js'
 import { deleteSetting, writeSecretSetting } from './settings.js'
 
-const userError = (message: string) =>
-  new GraphQLError(message, { extensions: { code: 'BAD_USER_INPUT' } })
-
 const parseKey = (keyJson: string) => {
   try {
     return parseServiceAccountKey(keyJson)
   } catch (error) {
-    throw userError(error instanceof Error ? error.message : String(error))
+    throw userError(messageOf(error))
   }
 }
 

@@ -7,12 +7,11 @@ import {
   type DesktopBridge,
 } from '../../desktop/bridge'
 import { surface } from 'theme/tokens'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type ConnectClaudeDesktopProps = {
   bridge?: DesktopBridge
 }
-
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 const Code = ({ children, label }: { children: string; label: string }) => (
   <Box
@@ -54,7 +53,7 @@ const OutsideDesktopApp = () => (
 const ConnectClaudeDesktop = ({ bridge = desktopBridge() }: ConnectClaudeDesktopProps) => {
   const [status, setStatus] = useState<ClaudeDesktopStatus | null>(null)
   const [connection, setConnection] = useState<ClaudeDesktopConnection | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
   const [connecting, setConnecting] = useState(false)
 
   useEffect(() => {
@@ -62,7 +61,7 @@ const ConnectClaudeDesktop = ({ bridge = desktopBridge() }: ConnectClaudeDesktop
     bridge.claudeDesktop
       .status()
       .then(setStatus)
-      .catch((reason: unknown) => setError(messageOf(reason)))
+      .catch((reason: unknown) => setError(reason))
   }, [bridge])
 
   if (!bridge) {
@@ -76,7 +75,7 @@ const ConnectClaudeDesktop = ({ bridge = desktopBridge() }: ConnectClaudeDesktop
       setConnection(await bridge.claudeDesktop.connect())
       setStatus(await bridge.claudeDesktop.status())
     } catch (reason) {
-      setError(messageOf(reason))
+      setError(reason)
     } finally {
       setConnecting(false)
     }
@@ -92,7 +91,9 @@ const ConnectClaudeDesktop = ({ bridge = desktopBridge() }: ConnectClaudeDesktop
   }
 
   if (error) {
-    return <Alert severity="error">Could not connect Claude Desktop: {error}</Alert>
+    return (
+      <ErrorAlert error={error} label="Couldn't connect Claude Desktop" where="Claude Desktop" />
+    )
   }
 
   if (!status) {

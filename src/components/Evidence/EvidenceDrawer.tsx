@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@apollo/client/react'
 import {
-  Alert,
   Box,
   Button,
   CircularProgress,
@@ -43,6 +42,7 @@ import EvidenceDialog from './EvidenceDialog'
 import EvidenceItem from './EvidenceItem'
 import VerdictChip from './VerdictChip'
 import { STATUS_LABEL, VERDICT_STATUS } from './verdicts'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type EvidenceDrawerProps = {
   ideaId: string
@@ -184,12 +184,13 @@ const EvidencePanel = ({
             <CircularProgress size={22} aria-label="Loading evidence" />
           </Box>
         )}
-        {evidenceQuery.error && <Alert severity="error">{evidenceQuery.error.message}</Alert>}
-        {deleteError && (
-          <Alert severity="error" sx={{ mb: 1.5 }}>
-            {deleteError.message}
-          </Alert>
-        )}
+        <ErrorAlert error={evidenceQuery.error} label="Couldn't load the evidence" action="load" />
+        <ErrorAlert
+          error={deleteError}
+          label="Couldn't delete the evidence"
+          action="delete"
+          sx={{ mb: 1.5 }}
+        />
         {evidenceQuery.data && shown.length === 0 && (
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             No evidence yet. Add an analytics metric to see how this test is going.
@@ -275,11 +276,12 @@ const EvidencePanel = ({
           </Button>
         </Box>
       )}
-      {moveError && (
-        <Alert severity="error" sx={{ mx: 2.5, mb: 1.5 }}>
-          {moveError.message}
-        </Alert>
-      )}
+      <ErrorAlert
+        error={moveError}
+        label="Couldn't update the test card"
+        action="save"
+        sx={{ mx: 2.5, mb: 1.5 }}
+      />
 
       <EvidenceDialog
         open={dialog !== null}

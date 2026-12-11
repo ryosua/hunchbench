@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useMutation } from '@apollo/client/react'
-import { Alert, Box, Divider, Stack, Typography } from '@mui/material'
+import { Box, Divider, Stack, Typography } from '@mui/material'
 import type { Assumption } from 'graphql/types'
 import { CREATE_FACT, DELETE_FACT, UPDATE_FACT, getFactRefetchOptions } from 'graphql/mutations'
 import Dialog from 'domains/core/components/Dialog'
 import { surface } from 'theme/tokens'
 import FactForm, { type FactValues } from './FactForm'
 import FactItem from './FactItem'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 type AssumptionFactsProps = {
   assumption: Assumption
@@ -64,11 +65,7 @@ const AssumptionFacts = ({ assumption, canvasId, open, onClose }: AssumptionFact
       contentSx={{ pb: 3 }}
     >
       <>
-        {error && (
-          <Alert severity="error" sx={{ mb: 1 }}>
-            Error saving fact: {error.message}
-          </Alert>
-        )}
+        <ErrorAlert error={error} label="Couldn't save the fact" action="save" sx={{ mb: 1 }} />
         <Stack spacing={1} sx={{ mb: 2 }}>
           {assumption.facts.length === 0 && (
             <Typography variant="body2" color="text.secondary">

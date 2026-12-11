@@ -2,17 +2,18 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
-import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client'
+import { ApolloClient, InMemoryCache } from '@apollo/client'
 import { ApolloProvider } from '@apollo/client/react'
 import { store } from './redux/store'
 import App from './App.tsx'
+import { createHttpLink } from './graphql/link'
 import '@fontsource-variable/figtree'
 import './index.css'
 
 const apiUrl = import.meta.env.VITE_API_URL || '/graphql'
 
 const client = new ApolloClient({
-  link: new HttpLink({ uri: apiUrl }),
+  link: createHttpLink(apiUrl),
   cache: new InMemoryCache(),
   defaultOptions: {
     watchQuery: { notifyOnNetworkStatusChange: false },

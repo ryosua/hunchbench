@@ -561,6 +561,10 @@ type AnalyticsConnection {
   hasSecret: Boolean!
   lastCheckedAt: String
   lastError: String
+  """
+  The kind of lastError, as in SourceError.kind.
+  """
+  lastErrorKind: String
   widgetCount: Int!
   evidenceCount: Int!
   keyMetricCount: Int!
@@ -678,9 +682,24 @@ type ResultRow {
   values: [Float!]!
 }
 
+"""
+Why a data source did not load. kind is one of credentials, permission, quota, invalidQuery, notConfigured or other.
+"""
 type SourceError {
   kind: String!
   message: String!
+  """
+  The provider label, e.g. Google Analytics.
+  """
+  provider: String
+  """
+  The metric or dimension the provider did not recognize, for invalidQuery.
+  """
+  subject: String
+  """
+  metric or dimension, for invalidQuery.
+  """
+  subjectType: String
 }
 
 type WidgetData {

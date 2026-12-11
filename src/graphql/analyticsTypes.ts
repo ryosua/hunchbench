@@ -44,6 +44,7 @@ export type AnalyticsConnection = {
   hasSecret: boolean
   lastCheckedAt: string | null
   lastError: string | null
+  lastErrorKind?: string | null
   widgetCount: number
   evidenceCount: number
   keyMetricCount: number
@@ -90,7 +91,13 @@ export type MetricSeries = MetricColumn & {
 
 export type ResultRow = { key: string; values: number[] }
 
-export type SourceError = { kind: string; message: string }
+export type SourceError = {
+  kind: string
+  message: string
+  provider?: string | null
+  subject?: string | null
+  subjectType?: string | null
+}
 
 export type WidgetData = {
   widgetId: string

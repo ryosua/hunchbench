@@ -174,7 +174,9 @@ describe('FivePmFramework', () => {
     await user.type(await urgencyField(), 'Urgent')
     await user.click(screen.getByRole('button', { name: 'Save Answers' }))
 
-    expect(await screen.findByText('Error saving answers: Network down')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't save your answers. Something went wrong. Please try again."
+    )
     expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes')
   })
 
@@ -186,9 +188,9 @@ describe('FivePmFramework', () => {
       },
     ])
 
-    expect(
-      await screen.findByText('Error loading the framework: Server unavailable')
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't load the framework. Something went wrong. Please try again."
+    )
   })
 
   it('marks the questions that add to the canvas', async () => {

@@ -20,8 +20,15 @@ export const providerOf = (
   return providers.find((provider) => provider.key === connection?.provider)
 }
 
+export const toQueryFilterInput = ({ field, operator, values }: QueryFilter): QueryFilter => ({
+  field,
+  operator,
+  values: [...values],
+})
+
 export const cleanFilters = (filters: QueryFilter[]) =>
   filters
+    .map(toQueryFilterInput)
     .map((filter) => ({
       ...filter,
       field: filter.field.trim(),

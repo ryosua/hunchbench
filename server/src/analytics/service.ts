@@ -138,7 +138,14 @@ export const widgetData = async (
       })),
     }
   } catch (error) {
-    return { error: toSourceError(error), range, fetchedAt, columns, rows: [], series: [] }
+    return {
+      error: toSourceError(error, provider.label),
+      range,
+      fetchedAt,
+      columns,
+      rows: [],
+      series: [],
+    }
   }
 }
 
@@ -239,7 +246,7 @@ export const evidenceResult = async (
   } catch (error) {
     return {
       ...base,
-      error: toSourceError(error),
+      error: toSourceError(error, provider.label),
       verdict: null,
       headline: 'The data source did not load',
     }
@@ -305,7 +312,7 @@ export const keyMetricValue = async (
       asOf: null,
       range: request.range,
       formatted: null,
-      error: toSourceError(error),
+      error: toSourceError(error, provider.label),
       fetchedAt,
     }
   }
@@ -314,11 +321,12 @@ export const keyMetricValue = async (
 export const testConnection = async (
   connection: Pick<AnalyticsConnection, 'provider' | 'config' | 'secret'>
 ) => {
+  const provider = providerFor(connection.provider)
   try {
-    const message = await providerFor(connection.provider).testConnection(contextOf(connection))
+    const message = await provider.testConnection(contextOf(connection))
     return { ok: true, message, error: null }
   } catch (error) {
-    const sourceError = toSourceError(error)
+    const sourceError = toSourceError(error, provider.label)
     return { ok: false, message: sourceError.message, error: sourceError }
   }
 }

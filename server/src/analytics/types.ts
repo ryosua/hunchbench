@@ -63,9 +63,16 @@ export type Evaluation = {
   projection: number | null
 }
 
-export type SourceErrorKind = 'credentials' | 'notConfigured' | 'other'
+export type SourceErrorKind =
+  'credentials' | 'permission' | 'quota' | 'invalidQuery' | 'notConfigured' | 'other'
 
-export type SourceError = { kind: SourceErrorKind; message: string }
+export type SourceError = {
+  kind: SourceErrorKind
+  message: string
+  provider?: string
+  subject?: string
+  subjectType?: string
+}
 
 export type FieldOption = { value: string; label: string; format?: MetricFormat }
 

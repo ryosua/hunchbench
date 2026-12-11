@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useMutation, useQuery } from '@apollo/client/react'
-import { Alert } from '@mui/material'
 import Dialog from 'domains/core/components/Dialog'
 import TestCardForm, { TestCardFormData } from 'components/TestCardForm/TestCardForm'
 import { GET_CANVAS_DATA } from 'graphql/queries'
@@ -10,6 +9,7 @@ import {
   evictStaleTestCardLists,
 } from 'graphql/mutations'
 import type { GetCanvasDataQueryResult, TestCard as TestCardType } from 'graphql/types'
+import ErrorAlert from 'domains/core/components/ErrorAlert'
 
 export type EditTestCardProps = {
   onClose: () => void
@@ -121,16 +121,18 @@ const EditTestCard = ({ onClose, testCard, canvasId }: EditTestCardProps) => {
       loading={updatingTestCard}
       maxWidth="md"
     >
-      {assumptionError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Error loading assumptions: {assumptionError.message}
-        </Alert>
-      )}
-      {updateError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Error updating test card: {updateError.message}
-        </Alert>
-      )}
+      <ErrorAlert
+        error={assumptionError}
+        label="Couldn't load the assumptions"
+        action="load"
+        sx={{ mb: 2 }}
+      />
+      <ErrorAlert
+        error={updateError}
+        label="Couldn't update the test card"
+        action="save"
+        sx={{ mb: 2 }}
+      />
       <TestCardForm
         formData={useMemo(
           () => ({
