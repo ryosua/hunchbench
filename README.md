@@ -76,7 +76,7 @@ Development uses the same database as the desktop app, so run `yarn db:backup` i
 
 Hunchbench isn't accepting contributions right now, and issues and pull requests are limited to collaborators. You're welcome to fork it under the [MIT License](LICENSE).
 
-If you work on a fork, coding standards are in [docs/styleguide.md](docs/styleguide.md) and testing guidance is in [docs/Testing.md](docs/Testing.md). `yarn check-all` runs every check. [agents.md](agents.md) has the full workflow for AI coding agents.
+If you work on a fork, coding standards are in [docs/styleguide.md](docs/styleguide.md) and testing guidance is in [docs/Testing.md](docs/Testing.md), and how to ship a new version is in [docs/Releasing.md](docs/Releasing.md). `yarn check-all` runs every check. [agents.md](agents.md) has the full workflow for AI coding agents.
 
 ## Credits
 
