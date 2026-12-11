@@ -24,7 +24,7 @@ jobs:
     concurrency:
       group: visual-baseline-${{ github.event.issue.number || inputs.pr }}
       cancel-in-progress: false
-    uses: ryosua/visual-regression-workflow/.github/workflows/accept.yml@fix/container-shell
+    uses: ryosua/visual-regression-workflow/.github/workflows/accept.yml@v0
     permissions:
       contents: write
       pull-requests: write
