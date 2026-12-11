@@ -1,0 +1,37 @@
+name: Visual Baseline
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+      sha:
+        description: Head SHA you reviewed the differences at
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  accept:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.pull_request && startsWith(github.event.comment.body, '/accept-visuals'))
+    concurrency:
+      group: visual-baseline-${{ github.event.issue.number || inputs.pr }}
+      cancel-in-progress: false
+    uses: ryosua/visual-regression-workflow/.github/workflows/accept.yml@baf09aec3014c79f02a9eabe606cb740d29739cf
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    with:
+      pr: ${{ github.event.issue.number || inputs.pr }}
+      sha: ${{ inputs.sha }}
+      rerun-workflows: visual-regression.yml pr-verification.yml
+    secrets:
+      push-token: ${{ secrets.VISUAL_BASELINE_TOKEN }}

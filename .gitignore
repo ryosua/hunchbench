@@ -41,3 +41,5 @@ desktop/dist
 # Generated Prisma clients
 server/src/generated
 server/scripts/generated
+
+.visual/
