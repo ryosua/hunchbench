@@ -19,7 +19,7 @@ permissions: {}
 
 jobs:
   visual:
-    uses: ryosua/visual-regression-workflow/.github/workflows/compare.yml@baf09aec3014c79f02a9eabe606cb740d29739cf
+    uses: ryosua/visual-regression-workflow/.github/workflows/compare.yml@v0
     permissions:
       contents: read
       pull-requests: write
